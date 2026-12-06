@@ -1,1 +1,0 @@
-# Campeonato-de-Futebol-Amador-da-cidade-de-Esmeraldas-
