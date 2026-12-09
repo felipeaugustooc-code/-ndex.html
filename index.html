@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=01118673-47b0-4eca-99cc-f7aa17d949c3
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=01118673-47b0-4eca-99cc-f7aa17d949c3
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <title>Campeonato Municipal de Futebol Amador de Esmeraldas</title>
@@ -167,7 +161,7 @@
 </head>
 <body>
 
-<div id="toastMsg" class="toast" style="display: none;">Dados importados com sucesso!</div>
+<div id="toastMsg" class="toast" style="display: none;"></div>
 
 <header class="top-header">
   <div class="brand-bar">
@@ -180,143 +174,37 @@
         <p id="hdrSubName">Prefeitura Municipal de Esmeraldas</p>
       </div>
     </div>
-    <button type="button" class="mode-btn admin" id="modeToggleBtn" onclick="handleModeToggle()">🔓 Admin</button>
+    <button type="button" class="mode-btn fan" id="modeToggleBtn" onclick="handleModeToggle()">🔒 Torcedor</button>
   </div>
   <nav class="top-tabs">
-    <button type="button" class="top-tab" data-tab="tabela" onclick="switchTab('tabela')">Tabela</button>
+    <button type="button" class="top-tab active" data-tab="tabela" onclick="switchTab('tabela')">Tabela</button>
     <button type="button" class="top-tab" data-tab="jogos" onclick="switchTab('jogos')">Jogos</button>
     <button type="button" class="top-tab" data-tab="matamata" onclick="switchTab('matamata')">Mata-Mata</button>
     <button type="button" class="top-tab" data-tab="destaques" onclick="switchTab('destaques')">Destaques</button>
     <button type="button" class="top-tab" data-tab="atletas" onclick="switchTab('atletas')">Atletas</button>
-    <button type="button" class="top-tab active" data-tab="gestao" onclick="switchTab('gestao')">Gestão</button>
+    <button type="button" class="top-tab" data-tab="gestao" onclick="switchTab('gestao')">Gestão</button>
   </nav>
 </header>
 
 <main class="container">
   <!-- TAB 1: TABELA -->
-  <section id="sec-tabela" class="section">
+  <section id="sec-tabela" class="section active">
     <div class="card">
       <div class="card-title">
         <span>📊 Classificação por Grupos</span>
-        <span style="font-size:11px;color:var(--muted)" id="formatSummaryBadge">8 Eq. • 2 Gr. (A:4 | B:4) → Semifinal (4)</span>
+        <span style="font-size:11px;color:var(--muted)" id="formatSummaryBadge"></span>
       </div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
         <span style="color:var(--success);font-weight:800;">❚</span> Classificado Direto &nbsp;
         <span style="color:#0284c7;font-weight:800;">❚</span> Melhor 2º Colocado &nbsp;
         <span style="color:var(--danger);font-weight:800;">❚</span> Eliminado por W.O.
       </div>
-      <div id="standingsContainer"><div style="margin-bottom:14px;">
-      <div style="font-weight:800;font-size:13px;color:var(--primary);margin-bottom:6px;">Grupo A (4 equipes)</div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>#</th><th class="team-col">Equipe</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>%</th>
-        </tr></thead><tbody><tr class="qualified">
-        <td><strong>1º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">VI</span><span>Vila Nova FC</span> </div></td>
-        <td><strong>5</strong></td><td>3</td><td>1</td><td>2</td><td>0</td>
-        <td>7</td><td>5</td><td>2</td><td>56%</td>
-      </tr><tr class="qualified">
-        <td><strong>2º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">AT</span><span>Atlético Central</span> </div></td>
-        <td><strong>4</strong></td><td>3</td><td>1</td><td>1</td><td>1</td>
-        <td>5</td><td>4</td><td>1</td><td>44%</td>
-      </tr><tr class="">
-        <td><strong>3º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">RE</span><span>Real América</span> </div></td>
-        <td><strong>3</strong></td><td>2</td><td>1</td><td>0</td><td>1</td>
-        <td>5</td><td>6</td><td>-1</td><td>50%</td>
-      </tr><tr class="">
-        <td><strong>4º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">UN</span><span>União Esportiva</span> </div></td>
-        <td><strong>1</strong></td><td>2</td><td>0</td><td>1</td><td>1</td>
-        <td>2</td><td>4</td><td>-2</td><td>17%</td>
-      </tr></tbody></table></div></div><div style="margin-bottom:14px;">
-      <div style="font-weight:800;font-size:13px;color:var(--primary);margin-bottom:6px;">Grupo B (4 equipes)</div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>#</th><th class="team-col">Equipe</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>%</th>
-        </tr></thead><tbody><tr class="qualified">
-        <td><strong>1º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">CR</span><span>Cruzeiro do Sul</span> </div></td>
-        <td><strong>6</strong></td><td>2</td><td>2</td><td>0</td><td>0</td>
-        <td>6</td><td>0</td><td>6</td><td>100%</td>
-      </tr><tr class="qualified">
-        <td><strong>2º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">JU</span><span>Juventude FC</span> </div></td>
-        <td><strong>6</strong></td><td>2</td><td>2</td><td>0</td><td>0</td>
-        <td>6</td><td>0</td><td>6</td><td>100%</td>
-      </tr><tr class="eliminated-wo">
-        <td><strong>3º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">IN</span><span>Independente EC</span> <span class="badge badge-wo">ELIMINADA (W.O.)</span></div></td>
-        <td><strong>3</strong></td><td>3</td><td>1</td><td>0</td><td>2</td>
-        <td>3</td><td>6</td><td>-3</td><td>33%</td>
-      </tr><tr class="eliminated-wo">
-        <td><strong>4º</strong></td>
-        <td class="team-col"><div class="team-cell"><span class="crest">ES</span><span>Estrela Verde</span> <span class="badge badge-wo">ELIMINADA (W.O.)</span></div></td>
-        <td><strong>0</strong></td><td>3</td><td>0</td><td>0</td><td>3</td>
-        <td>0</td><td>9</td><td>-9</td><td>0%</td>
-      </tr></tbody></table></div></div></div>
+      <div id="standingsContainer"></div>
     </div>
 
     <div class="card">
       <div class="card-title">⚖️ Critérios de Desempate</div>
-      <div id="tiebreakersList">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>1.</strong> Pontos (P)</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(0, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(0, 1)">↓</button>
-      </div>
-    </div>
-  
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>2.</strong> Vitórias (V)</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(1, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(1, 1)">↓</button>
-      </div>
-    </div>
-  
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>3.</strong> Saldo de Gols (SG)</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(2, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(2, 1)">↓</button>
-      </div>
-    </div>
-  
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>4.</strong> Gols Pró (GP)</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(3, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(3, 1)">↓</button>
-      </div>
-    </div>
-  
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>5.</strong> Confronto Direto</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(4, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(4, 1)">↓</button>
-      </div>
-    </div>
-  
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>6.</strong> Menor Gols Sofridos (GC)</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(5, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(5, 1)">↓</button>
-      </div>
-    </div>
-  
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
-      <span><strong>7.</strong> Menor Cartões (Disciplina)</span>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(6, -1)">↑</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(6, 1)">↓</button>
-      </div>
-    </div>
-  </div>
+      <div id="tiebreakersList"></div>
     </div>
   </section>
 
@@ -325,197 +213,9 @@
     <div class="card">
       <div class="card-title">
         <span>📅 Partidas — Fase de Grupos</span>
-        <select id="roundFilter" style="width:auto;padding:5px 8px;font-size:12px;" onchange="renderMatches()"><option value="all">Todas as Rodadas</option><option value="1">Rodada 1</option><option value="2">Rodada 2</option><option value="3">Rodada 3</option></select>
+        <select id="roundFilter" style="width:auto;padding:5px 8px;font-size:12px;" onchange="renderMatches()"></select>
       </div>
-      <div id="matchesContainer"><div style="font-size:13px;font-weight:800;color:var(--primary);margin:2px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;">📌 1ª Rodada — Todos os Grupos</div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo A • Rodada 1</strong> • 📍 Estádio Municipal  às 15:00</span>
-      <div>
-        <span class="badge badge-done">Encerrado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m1', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Atlético Central </span></div>
-      <div class="score-box">2 x 3</div>
-      <div class="match-team away"><span>Real América </span></div>
-    </div>
-    
-      <div class="match-events-split">
-        <div class="events-col"><div>⚽ Atleta 1 - Atlético Central</div><div>⚽ Atleta 1 - Atlético Central</div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - Atlético Central <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div></div>
-        <div class="events-col away"><div>⚽ Atleta 1 - Real América</div><div>⚽ Atleta 1 - Real América</div><div>⚽ Atleta 1 - Real América</div></div>
-      </div>
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo A • Rodada 1</strong> • 📍 Campo do Centro  às 15:00</span>
-      <div>
-        <span class="badge badge-done">Encerrado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m2', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>União Esportiva </span></div>
-      <div class="score-box">2 x 2</div>
-      <div class="match-team away"><span>Vila Nova FC </span></div>
-    </div>
-    
-      <div class="match-events-split">
-        <div class="events-col"><div>⚽ Atleta 1 - União Esportiva</div><div>⚽ Atleta 1 - União Esportiva</div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - União Esportiva <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - União Esportiva <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div></div>
-        <div class="events-col away"><div>⚽ Atleta 1 - Vila Nova FC</div><div>⚽ Atleta 1 - Vila Nova FC</div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - Vila Nova FC <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - Vila Nova FC <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div></div>
-      </div>
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo B • Rodada 1</strong> • 📍 Estádio Municipal  às 15:00</span>
-      <div>
-        <span class="badge badge-wo">⚠️ W.O. — Vitória de Cruzeiro do Sul</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m7', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Cruzeiro do Sul </span></div>
-      <div class="score-box">3 x 0</div>
-      <div class="match-team away"><span>Independente EC <span class="badge badge-wo">W.O.</span></span></div>
-    </div>
-    
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo B • Rodada 1</strong> • 📍 Campo do Centro  às 15:00</span>
-      <div>
-        <span class="badge badge-wo">⚠️ W.O. — Vitória de Juventude FC</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m8', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Estrela Verde <span class="badge badge-wo">W.O.</span></span></div>
-      <div class="score-box">0 x 3</div>
-      <div class="match-team away"><span>Juventude FC </span></div>
-    </div>
-    
-  </div><div style="font-size:13px;font-weight:800;color:var(--primary);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;">📌 2ª Rodada — Todos os Grupos</div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo A • Rodada 2</strong> • 📍 Estádio Municipal  às 15:00</span>
-      <div>
-        <span class="badge badge-done">Encerrado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m3', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Atlético Central </span></div>
-      <div class="score-box">1 x 1</div>
-      <div class="match-team away"><span>Vila Nova FC </span></div>
-    </div>
-    
-      <div class="match-events-split">
-        <div class="events-col"><div>⚽ Atleta 1 - Atlético Central</div><div style="color:#dc2626;font-weight:700;">🟥 Atleta 3 - Atlético Central <span style="font-size:10px;opacity:0.85;">(Cartão Vermelho)</span></div></div>
-        <div class="events-col away"><div>⚽ Atleta 1 - Vila Nova FC</div><div style="color:#dc2626;font-weight:700;">🟥 Atleta 3 - Vila Nova FC <span style="font-size:10px;opacity:0.85;">(Cartão Vermelho)</span></div></div>
-      </div>
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo A • Rodada 2</strong> • 📍 Complexo Esportivo  às 15:00</span>
-      <div>
-        <span class="badge badge-pending">Agendado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m4', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Real América </span></div>
-      <div class="score-box">vs</div>
-      <div class="match-team away"><span>União Esportiva </span></div>
-    </div>
-    
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo B • Rodada 2</strong> • 📍 Estádio Municipal  às 15:00</span>
-      <div>
-        <span class="badge badge-pending">Agendado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m9', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Cruzeiro do Sul </span></div>
-      <div class="score-box">vs</div>
-      <div class="match-team away"><span>Juventude FC </span></div>
-    </div>
-    
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo B • Rodada 2</strong> • 📍 Complexo Esportivo  às 15:00</span>
-      <div>
-        <span class="badge badge-wo">⚠️ W.O. — Vitória de Independente EC</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m10', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Independente EC <span class="badge badge-wo">W.O.</span></span></div>
-      <div class="score-box">3 x 0</div>
-      <div class="match-team away"><span>Estrela Verde <span class="badge badge-wo">W.O.</span></span></div>
-    </div>
-    
-  </div><div style="font-size:13px;font-weight:800;color:var(--primary);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;">📌 3ª Rodada — Todos os Grupos</div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo A • Rodada 3</strong> • 📍 Estádio Municipal  às 15:00</span>
-      <div>
-        <span class="badge badge-done">Encerrado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m5', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Atlético Central </span></div>
-      <div class="score-box">2 x 0</div>
-      <div class="match-team away"><span>União Esportiva </span></div>
-    </div>
-    
-      <div class="match-events-split">
-        <div class="events-col"><div>⚽ Atleta 1 - Atlético Central</div><div>⚽ Atleta 4 - Atlético Central</div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - Atlético Central <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div></div>
-        <div class="events-col away"><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - União Esportiva <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div><div style="color:#b45309;font-weight:700;">🟨 Atleta 3 - União Esportiva <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div><div style="color:#b45309;font-weight:700;">🟨 Atleta 5 - União Esportiva <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div></div>
-      </div>
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo A • Rodada 3</strong> • 📍 Arena Bairro Novo  às 15:00</span>
-      <div>
-        <span class="badge badge-done">Encerrado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m6', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Vila Nova FC </span></div>
-      <div class="score-box">4 x 2</div>
-      <div class="match-team away"><span>Real América </span></div>
-    </div>
-    
-      <div class="match-events-split">
-        <div class="events-col"><div>⚽ Atleta 2 - Vila Nova FC</div><div>⚽ Atleta 3 - Vila Nova FC</div><div>⚽ Atleta 5 - Vila Nova FC</div><div class="own-goal-text">⚽ Atleta 1 - Real América (Contra)</div><div style="color:#dc2626;font-weight:700;">🟥 Atleta 4 - Vila Nova FC <span style="font-size:10px;opacity:0.85;">(Cartão Vermelho)</span></div></div>
-        <div class="events-col away"><div>⚽ Atleta 1 - Real América</div><div>⚽ Atleta 5 - Real América</div><div style="color:#b45309;font-weight:700;">🟨 Atleta 1 - Real América <span style="font-size:10px;opacity:0.85;">(Cartão Amarelo)</span></div><div style="color:#dc2626;font-weight:700;">🟥 Atleta 5 - Real América <span style="font-size:10px;opacity:0.85;">(Cartão Vermelho)</span></div></div>
-      </div>
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo B • Rodada 3</strong> • 📍 Estádio Municipal  às 15:00</span>
-      <div>
-        <span class="badge badge-wo">⚠️ W.O. — Vitória de Cruzeiro do Sul</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m11', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Cruzeiro do Sul </span></div>
-      <div class="score-box">3 x 0</div>
-      <div class="match-team away"><span>Estrela Verde <span class="badge badge-wo">W.O.</span></span></div>
-    </div>
-    
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grupo B • Rodada 3</strong> • 📍 Arena Bairro Novo  às 15:00</span>
-      <div>
-        <span class="badge badge-wo">⚠️ W.O. — Vitória de Juventude FC</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('m12', 'group')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Juventude FC </span></div>
-      <div class="score-box">3 x 0</div>
-      <div class="match-team away"><span>Independente EC <span class="badge badge-wo">W.O.</span></span></div>
-    </div>
-    
-  </div></div>
+      <div id="matchesContainer"></div>
     </div>
   </section>
 
@@ -524,51 +224,9 @@
     <div class="card">
       <div class="card-title">
         <span>🏆 Fase Eliminatória (Mata-Mata)</span>
-        <button type="button" class="btn btn-primary btn-sm admin-only" onclick="syncKnockoutFromGroups()" style="display: block;">Atualizar Classificados</button>
+        <button type="button" class="btn btn-primary btn-sm admin-only" onclick="syncKnockoutFromGroups()" style="display: none;">Atualizar Classificados</button>
       </div>
-      <div id="knockoutContainer"><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Semifinal 1 (1º A x 2º B)</strong> • 📍 Estádio Municipal  às 14:00</span>
-      <div>
-        <span class="badge badge-pending">Agendado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('ko_sf1', 'knockout')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Vila Nova FC </span></div>
-      <div class="score-box">vs</div>
-      <div class="match-team away"><span>Juventude FC </span></div>
-    </div>
-    
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Semifinal 2 (1º B x 2º A)</strong> • 📍 Estádio Municipal  às 16:00</span>
-      <div>
-        <span class="badge badge-pending">Agendado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('ko_sf2', 'knockout')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>Cruzeiro do Sul </span></div>
-      <div class="score-box">vs</div>
-      <div class="match-team away"><span>Atlético Central </span></div>
-    </div>
-    
-  </div><div class="match-card">
-    <div class="match-meta">
-      <span><strong>Grande Final</strong> • 📍 Estádio Municipal  às 16:00</span>
-      <div>
-        <span class="badge badge-pending">Agendado</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('ko_f1', 'knockout')">Editar</button>
-      </div>
-    </div>
-    <div class="match-score-row">
-      <div class="match-team"><span>A definir </span></div>
-      <div class="score-box">vs</div>
-      <div class="match-team away"><span>A definir </span></div>
-    </div>
-    
-  </div></div>
+      <div id="knockoutContainer"></div>
     </div>
   </section>
 
@@ -576,27 +234,21 @@
   <section id="sec-destaques" class="section">
     <div class="card">
       <div class="card-title">⚽ Artilharia do Campeonato</div>
-      <div id="scorersContainer"><table>
-    <thead><tr><th>#</th><th class="team-col">Atleta</th><th class="team-col">Equipe</th><th>Gols</th></tr></thead>
-    <tbody><tr><td>1º</td><td class="team-col"><strong>Atleta 1 - Atlético Central</strong></td><td class="team-col">Atlético Central</td><td><strong>4</strong></td></tr><tr><td>2º</td><td class="team-col"><strong>Atleta 1 - Real América</strong></td><td class="team-col">Real América</td><td><strong>4</strong></td></tr><tr><td>3º</td><td class="team-col"><strong>Atleta 1 - Vila Nova FC</strong></td><td class="team-col">Vila Nova FC</td><td><strong>3</strong></td></tr><tr><td>4º</td><td class="team-col"><strong>Atleta 1 - União Esportiva</strong></td><td class="team-col">União Esportiva</td><td><strong>2</strong></td></tr><tr><td>5º</td><td class="team-col"><strong>Atleta 4 - Atlético Central</strong></td><td class="team-col">Atlético Central</td><td><strong>1</strong></td></tr><tr><td>6º</td><td class="team-col"><strong>Atleta 2 - Vila Nova FC</strong></td><td class="team-col">Vila Nova FC</td><td><strong>1</strong></td></tr><tr><td>7º</td><td class="team-col"><strong>Atleta 3 - Vila Nova FC</strong></td><td class="team-col">Vila Nova FC</td><td><strong>1</strong></td></tr><tr><td>8º</td><td class="team-col"><strong>Atleta 5 - Vila Nova FC</strong></td><td class="team-col">Vila Nova FC</td><td><strong>1</strong></td></tr><tr><td>9º</td><td class="team-col"><strong>Atleta 5 - Real América</strong></td><td class="team-col">Real América</td><td><strong>1</strong></td></tr></tbody>
-  </table></div>
+      <div id="scorersContainer"></div>
     </div>
     <div class="card">
       <div class="card-title">🧤 Defesa Menos Vazada (GC)</div>
-      <div id="defenseContainer"><table>
-    <thead><tr><th>#</th><th class="team-col">Equipe</th><th>Jogos</th><th>Gols Sofridos (GC)</th></tr></thead>
-    <tbody><tr><td>1º</td><td class="team-col"><strong>Cruzeiro do Sul</strong></td><td>2</td><td><strong>0</strong></td></tr><tr><td>2º</td><td class="team-col"><strong>Juventude FC</strong></td><td>2</td><td><strong>0</strong></td></tr><tr><td>3º</td><td class="team-col"><strong>Atlético Central</strong></td><td>3</td><td><strong>4</strong></td></tr><tr><td>4º</td><td class="team-col"><strong>União Esportiva</strong></td><td>2</td><td><strong>4</strong></td></tr><tr><td>5º</td><td class="team-col"><strong>Vila Nova FC</strong></td><td>3</td><td><strong>5</strong></td></tr><tr><td>6º</td><td class="team-col"><strong>Real América</strong></td><td>2</td><td><strong>6</strong></td></tr></tbody>
-  </table></div>
+      <div id="defenseContainer"></div>
     </div>
   </section>
 
   <!-- TAB 5: ATLETAS -->
   <section id="sec-atletas" class="section">
-    <div class="card admin-only" style="border: 2px solid var(--primary); display: block;">
+    <div class="card admin-only" style="border: 2px solid var(--primary); display: none;">
       <div class="card-title">➕ Cadastrar Novo Atleta</div>
       <div class="form-group">
         <label>1. Escolha a Equipe</label>
-        <select id="newPlayerTeam"><option value="t1">Atlético Central</option><option value="t2">União Esportiva</option><option value="t3">Vila Nova FC</option><option value="t4">Real América</option><option value="t5">Cruzeiro do Sul</option><option value="t6">Estrela Verde</option><option value="t7">Juventude FC</option><option value="t8">Independente EC</option></select>
+        <select id="newPlayerTeam"></select>
       </div>
       <div class="form-group">
         <label>2. Nome Completo do Atleta</label>
@@ -608,388 +260,28 @@
     <div class="card">
       <div class="card-title">
         <span>🏃 Elencos &amp; Controle de Suspensões</span>
-        <select id="playerTeamFilter" style="width:auto;padding:5px 8px;font-size:12px;" onchange="renderPlayers()"><option value="all">Todas as Equipes (40)</option><option value="t1">Atlético Central</option><option value="t2">União Esportiva</option><option value="t3">Vila Nova FC</option><option value="t4">Real América</option><option value="t5">Cruzeiro do Sul</option><option value="t6">Estrela Verde</option><option value="t7">Juventude FC</option><option value="t8">Independente EC</option></select>
+        <select id="playerTeamFilter" style="width:auto;padding:5px 8px;font-size:12px;" onchange="renderPlayers()"></select>
       </div>
-      <div id="playersContainer"><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Atlético Central <span style="font-size:11px;color:var(--muted);">(Atlético Central)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 2 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t1_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Atlético Central <span style="font-size:11px;color:var(--muted);">(Atlético Central)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t1_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Atlético Central <span style="font-size:11px;color:var(--muted);">(Atlético Central)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 1 Vermelho(s) (limite: 3)
-          <div style="margin-top:3px;"><span class="badge badge-susp">🚫 Suspenso em: Rodada 3 (vs União Esportiva)</span></div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t1_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Atlético Central <span style="font-size:11px;color:var(--muted);">(Atlético Central)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t1_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Atlético Central <span style="font-size:11px;color:var(--muted);">(Atlético Central)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t1_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - União Esportiva <span style="font-size:11px;color:var(--muted);">(União Esportiva)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 3 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          <div style="margin-top:3px;"><span class="badge badge-susp">🚫 Suspenso em: Semifinal</span></div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t2_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - União Esportiva <span style="font-size:11px;color:var(--muted);">(União Esportiva)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t2_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - União Esportiva <span style="font-size:11px;color:var(--muted);">(União Esportiva)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 1 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t2_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - União Esportiva <span style="font-size:11px;color:var(--muted);">(União Esportiva)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t2_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - União Esportiva <span style="font-size:11px;color:var(--muted);">(União Esportiva)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 1 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t2_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Vila Nova FC <span style="font-size:11px;color:var(--muted);">(Vila Nova FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 2 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t3_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Vila Nova FC <span style="font-size:11px;color:var(--muted);">(Vila Nova FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t3_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Vila Nova FC <span style="font-size:11px;color:var(--muted);">(Vila Nova FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 1 Vermelho(s) (limite: 3)
-          <div style="margin-top:3px;"><span class="badge badge-susp">🚫 Suspenso em: Rodada 3 (vs Real América)</span></div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t3_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Vila Nova FC <span style="font-size:11px;color:var(--muted);">(Vila Nova FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 1 Vermelho(s) (limite: 3)
-          <div style="margin-top:3px;"><span class="badge badge-susp">🚫 Suspenso em: Semifinal (vs Juventude FC)</span></div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t3_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Vila Nova FC <span style="font-size:11px;color:var(--muted);">(Vila Nova FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t3_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Real América <span style="font-size:11px;color:var(--muted);">(Real América)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 1 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t4_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Real América <span style="font-size:11px;color:var(--muted);">(Real América)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t4_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Real América <span style="font-size:11px;color:var(--muted);">(Real América)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t4_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Real América <span style="font-size:11px;color:var(--muted);">(Real América)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t4_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Real América <span style="font-size:11px;color:var(--muted);">(Real América)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 1 Vermelho(s) (limite: 3)
-          <div style="margin-top:3px;"><span class="badge badge-susp">🚫 Suspenso em: Semifinal</span></div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t4_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Cruzeiro do Sul <span style="font-size:11px;color:var(--muted);">(Cruzeiro do Sul)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t5_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Cruzeiro do Sul <span style="font-size:11px;color:var(--muted);">(Cruzeiro do Sul)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t5_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Cruzeiro do Sul <span style="font-size:11px;color:var(--muted);">(Cruzeiro do Sul)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t5_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Cruzeiro do Sul <span style="font-size:11px;color:var(--muted);">(Cruzeiro do Sul)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t5_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Cruzeiro do Sul <span style="font-size:11px;color:var(--muted);">(Cruzeiro do Sul)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t5_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Estrela Verde <span style="font-size:11px;color:var(--muted);">(Estrela Verde)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t6_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Estrela Verde <span style="font-size:11px;color:var(--muted);">(Estrela Verde)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t6_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Estrela Verde <span style="font-size:11px;color:var(--muted);">(Estrela Verde)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t6_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Estrela Verde <span style="font-size:11px;color:var(--muted);">(Estrela Verde)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t6_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Estrela Verde <span style="font-size:11px;color:var(--muted);">(Estrela Verde)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t6_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Juventude FC <span style="font-size:11px;color:var(--muted);">(Juventude FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t7_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Juventude FC <span style="font-size:11px;color:var(--muted);">(Juventude FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t7_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Juventude FC <span style="font-size:11px;color:var(--muted);">(Juventude FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t7_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Juventude FC <span style="font-size:11px;color:var(--muted);">(Juventude FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t7_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Juventude FC <span style="font-size:11px;color:var(--muted);">(Juventude FC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t7_5')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 1 - Independente EC <span style="font-size:11px;color:var(--muted);">(Independente EC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t8_1')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 2 - Independente EC <span style="font-size:11px;color:var(--muted);">(Independente EC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t8_2')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 3 - Independente EC <span style="font-size:11px;color:var(--muted);">(Independente EC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t8_3')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 4 - Independente EC <span style="font-size:11px;color:var(--muted);">(Independente EC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t8_4')">Excluir</button>
-    </div><div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Atleta 5 - Independente EC <span style="font-size:11px;color:var(--muted);">(Independente EC)</span></div>
-        <div style="font-size:11px;margin-top:2px;">
-          🟨 0 Amarelo(s) • 🟥 0 Vermelho(s) (limite: 3)
-          
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('p_t8_5')">Excluir</button>
-    </div></div>
+      <div id="playersContainer"></div>
     </div>
   </section>
 
   <!-- TAB 6: GESTÃO -->
-  <section id="sec-gestao" class="section active">
-    <div id="gestaoLockedMsg" class="card" style="text-align: center; padding: 24px; display: none;">
+  <section id="sec-gestao" class="section">
+    <div id="gestaoLockedMsg" class="card" style="text-align: center; padding: 24px; display: block;">
       <p style="font-size:15px;font-weight:800;margin-bottom:8px;">🔒 Área Restrita ao Administrador</p>
       <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Entre no Modo Administrador para configurar equipes, locais, número de cartões e gerar a tabela.</p>
       <button type="button" class="btn btn-warning" onclick="openAdminLoginModal()">Entrar como Administrador</button>
     </div>
 
-    <div id="gestaoAdminContent" style="display: block;">
-      <!-- Netlify: Publicar com Resultados Embutidos + Backup JSON -->
+    <div id="gestaoAdminContent" style="display: none;">
+      <!-- Publicar com Resultados Embutidos + Backup JSON -->
       <div class="card" style="border:2px solid var(--primary);">
-        <div class="card-title">🚀 Publicar no Netlify (Com Resultados)</div>
+        <div class="card-title">🚀 Publicar Atualizações (Com Resultados)</div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-          Gera um <strong>index.html</strong> já com todos os seus times, atletas, placares, gols e cartões embutidos dentro dele. Basta arrastar esse arquivo no <strong>Netlify Drop</strong> para que qualquer pessoa veja os resultados ao abrir o link.
+          Gera um <strong>index.html</strong> já com todos os seus times, atletas, placares, gols e cartões embutidos dentro dele. Basta enviar esse arquivo no <strong>GitHub</strong> para atualizar o link oficial.
         </p>
-        <button type="button" class="btn btn-primary btn-block" style="margin-bottom:8px;" onclick="downloadNetlifyBundleWithData()">🌐 Baixar index.html Pronto p/ Netlify (Com Dados)</button>
+        <button type="button" class="btn btn-primary btn-block" style="margin-bottom:8px;" onclick="downloadNetlifyBundleWithData()">🌐 Baixar index.html Atualizado (Com Dados)</button>
         <div class="grid-2">
           <button type="button" class="btn btn-secondary btn-sm" onclick="exportStateJSON()">📤 Exportar Dados (.json)</button>
           <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;text-align:center;">
@@ -1011,7 +303,7 @@
               <option value="5">5 Equipes</option>
               <option value="6">6 Equipes</option>
               <option value="7">7 Equipes</option>
-              <option value="8" selected="">8 Equipes</option>
+              <option value="8" selected>8 Equipes</option>
               <option value="9">9 Equipes</option>
               <option value="10">10 Equipes</option>
               <option value="11">11 Equipes</option>
@@ -1047,7 +339,7 @@
           <div style="display:flex;gap:6px;">
             <select id="cfgYellowLimit" style="flex:1;font-weight:700;">
               <option value="2">2 Cartões Amarelos</option>
-              <option value="3" selected="">3 Cartões Amarelos</option>
+              <option value="3" selected>3 Cartões Amarelos</option>
             </select>
             <button type="button" class="btn btn-primary" onclick="applyYellowLimit()">Salvar Regra</button>
           </div>
@@ -1066,27 +358,7 @@
           <input type="text" id="newVenueInput" placeholder="Ex: Estádio Municipal, Campo do Centro...">
           <button type="button" class="btn btn-primary" style="flex-shrink:0;" onclick="addVenue()">+ Adicionar</button>
         </div>
-        <div id="venuesList">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #23344e;border-radius:8px;margin-bottom:5px;font-size:13px;background:#19283e;">
-      <span>📍 <strong>Estádio Municipal</strong></span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeVenue(0)">Remover</button>
-    </div>
-  
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #23344e;border-radius:8px;margin-bottom:5px;font-size:13px;background:#19283e;">
-      <span>📍 <strong>Campo do Centro</strong></span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeVenue(1)">Remover</button>
-    </div>
-  
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #23344e;border-radius:8px;margin-bottom:5px;font-size:13px;background:#19283e;">
-      <span>📍 <strong>Arena Bairro Novo</strong></span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeVenue(2)">Remover</button>
-    </div>
-  
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #23344e;border-radius:8px;margin-bottom:5px;font-size:13px;background:#19283e;">
-      <span>📍 <strong>Complexo Esportivo</strong></span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeVenue(3)">Remover</button>
-    </div>
-  </div>
+        <div id="venuesList"></div>
       </div>
 
       <!-- 3. Equipes, Escudos e Mando de Cada Time -->
@@ -1095,215 +367,7 @@
           <span>🛡️ 3. Nomes, Escudos &amp; Mandos das Equipes</span>
         </div>
         <button type="button" class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="saveAllTeamsAndGenerate()">✅ Salvar Todas as Equipes e Gerar Tabela</button>
-        <div id="teamsAdminList"><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">AT</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #1</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't1')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t1" value="Atlético Central" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t1"><option value="A" selected="">Grupo A</option><option value="B">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t1"><option value="Estádio Municipal" selected="">🏟️ Estádio Municipal</option><option value="Campo do Centro">🏟️ Campo do Centro</option><option value="Arena Bairro Novo">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t1')">💾 Salvar Equipe #1</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">UN</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #2</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't2')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t2" value="União Esportiva" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t2"><option value="A" selected="">Grupo A</option><option value="B">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t2"><option value="Estádio Municipal">🏟️ Estádio Municipal</option><option value="Campo do Centro" selected="">🏟️ Campo do Centro</option><option value="Arena Bairro Novo">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t2')">💾 Salvar Equipe #2</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">VI</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #3</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't3')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t3" value="Vila Nova FC" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t3"><option value="A" selected="">Grupo A</option><option value="B">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t3"><option value="Estádio Municipal">🏟️ Estádio Municipal</option><option value="Campo do Centro">🏟️ Campo do Centro</option><option value="Arena Bairro Novo" selected="">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t3')">💾 Salvar Equipe #3</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">RE</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #4</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't4')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t4" value="Real América" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t4"><option value="A" selected="">Grupo A</option><option value="B">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t4"><option value="Estádio Municipal">🏟️ Estádio Municipal</option><option value="Campo do Centro">🏟️ Campo do Centro</option><option value="Arena Bairro Novo">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo" selected="">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t4')">💾 Salvar Equipe #4</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">CR</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #5</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't5')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t5" value="Cruzeiro do Sul" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t5"><option value="A">Grupo A</option><option value="B" selected="">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t5"><option value="Estádio Municipal" selected="">🏟️ Estádio Municipal</option><option value="Campo do Centro">🏟️ Campo do Centro</option><option value="Arena Bairro Novo">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t5')">💾 Salvar Equipe #5</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">ES</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #6</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't6')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t6" value="Estrela Verde" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t6"><option value="A">Grupo A</option><option value="B" selected="">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t6"><option value="Estádio Municipal">🏟️ Estádio Municipal</option><option value="Campo do Centro" selected="">🏟️ Campo do Centro</option><option value="Arena Bairro Novo">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t6')">💾 Salvar Equipe #6</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">JU</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #7</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't7')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t7" value="Juventude FC" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t7"><option value="A">Grupo A</option><option value="B" selected="">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t7"><option value="Estádio Municipal">🏟️ Estádio Municipal</option><option value="Campo do Centro">🏟️ Campo do Centro</option><option value="Arena Bairro Novo" selected="">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t7')">💾 Salvar Equipe #7</button>
-    </div><div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">IN</div>
-          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #8</span>
-        </div>
-        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-          📷 Escudo
-          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, 't8')">
-        </label>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>Nome da Equipe</label>
-        <input type="text" id="tname_t8" value="Independente EC" placeholder="Digite o nome da equipe">
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Grupo</label>
-          <select id="tgroup_t8"><option value="A">Grupo A</option><option value="B" selected="">Grupo B</option></select>
-        </div>
-        <div>
-          <label>Mando de Campo</label>
-          <select id="tvenue_t8"><option value="Estádio Municipal">🏟️ Estádio Municipal</option><option value="Campo do Centro">🏟️ Campo do Centro</option><option value="Arena Bairro Novo">🏟️ Arena Bairro Novo</option><option value="Complexo Esportivo" selected="">🏟️ Complexo Esportivo</option></select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('t8')">💾 Salvar Equipe #8</button>
-    </div></div>
+        <div id="teamsAdminList"></div>
         <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveAllTeamsAndGenerate()">✅ Salvar Todas as Equipes e Gerar Tabela</button>
       </div>
 
@@ -1380,7 +444,7 @@
 </main>
 
 <nav class="bottom-nav">
-  <button type="button" class="nav-item" data-tab="tabela" onclick="switchTab('tabela')">
+  <button type="button" class="nav-item active" data-tab="tabela" onclick="switchTab('tabela')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
     <span>Tabela</span>
   </button>
@@ -1400,7 +464,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
     <span>Atletas</span>
   </button>
-  <button type="button" class="nav-item active" data-tab="gestao" onclick="switchTab('gestao')">
+  <button type="button" class="nav-item" data-tab="gestao" onclick="switchTab('gestao')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
     <span>Gestão</span>
   </button>
@@ -1449,107 +513,14 @@
       <strong>Súmula da Partida</strong>
       <button type="button" class="close-btn" onclick="closeModal('matchModal')">✕</button>
     </div>
-    <div id="matchModalBody">
-    
-
-    <div class="grid-3">
-      <div class="form-group"><label>Data</label><input type="date" id="mDateInp" value=""></div>
-      <div class="form-group"><label>Horário</label><input type="time" id="mTimeInp" value="15:00"></div>
-      <div class="form-group"><label>Local / Mando</label><select id="mVenueSel"><option value="Estádio Municipal">Estádio Municipal</option><option value="Campo do Centro">Campo do Centro</option><option value="Arena Bairro Novo" selected="">Arena Bairro Novo</option><option value="Complexo Esportivo">Complexo Esportivo</option></select></div>
-    </div>
-
-    <div class="form-group" style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);padding:8px;border-radius:8px;">
-      <label style="color:#fca5a5;">⚠️ Resultado por W.O. (Elimina o perdedor e atualiza todos os jogos para 3x0)</label>
-      <select id="mWoSel" onchange="handleMatchWOChange(this.value)">
-        <option value="" selected="">Partida Normal (Sem W.O.)</option>
-        <option value="t3">W.O. — Vitória de Vila Nova FC (3 x 0)</option>
-        <option value="t4">W.O. — Vitória de Real América (0 x 3)</option>
-      </select>
-    </div>
-
-    <div class="grid-3" style="align-items:end;background:#19283e;padding:8px;border-radius:8px;">
-      <div class="form-group" style="margin:0;"><label>Vila Nova FC</label><input type="number" id="mHomeScoreInp" min="0" value="4"></div>
-      <div class="form-group" style="margin:0;"><label>Real América</label><input type="number" id="mAwayScoreInp" min="0" value="2"></div>
-      <div class="form-group" style="margin:0;"><label>Status</label>
-        <select id="mPlayedSel">
-          <option value="0">Agendado</option>
-          <option value="1" selected="">Encerrado</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="split-sheet">
-      <div class="sheet-panel">
-        <strong style="font-size:12px;">🏠 Vila Nova FC</strong>
-        <div class="form-group" style="margin-top:6px;">
-          <select id="goalPlayerHome"><option value="p_t3_1">Atleta 1 - Vila Nova FC</option><option value="p_t3_2">Atleta 2 - Vila Nova FC</option><option value="p_t3_3">Atleta 3 - Vila Nova FC</option><option value="p_t3_4">Atleta 4 - Vila Nova FC</option><option value="p_t3_5">Atleta 5 - Vila Nova FC</option></select>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-          <label style="margin:0;display:flex;align-items:center;gap:4px;color:#f87171;cursor:pointer;">
-            <input type="checkbox" id="ownGoalHome" style="width:auto;"> Gol Contra
-          </label>
-          <button type="button" class="btn btn-primary btn-sm" onclick="addMatchGoal('t3', 't4', 'goalPlayerHome', 'ownGoalHome')">+ Gol</button>
-        </div>
-        <div style="display:flex;gap:4px;margin-bottom:6px;">
-          <select id="cardTypeHome" style="width:105px;"><option value="yellow">🟨 Amarelo</option><option value="red">🟥 Vermelho</option></select>
-          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addMatchCard('t3', 'goalPlayerHome', 'cardTypeHome')">+ Cartão</button>
-        </div>
-        <div class="event-pill">
-        <span class="">⚽ Atleta 2 - Vila Nova FC </span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(0)">✕</button>
-      </div><div class="event-pill">
-        <span class="">⚽ Atleta 3 - Vila Nova FC </span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(1)">✕</button>
-      </div><div class="event-pill">
-        <span class="">⚽ Atleta 5 - Vila Nova FC </span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(2)">✕</button>
-      </div><div class="event-pill">
-        <span>🟥 Atleta 4 - Vila Nova FC</span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchCard(2)">✕</button>
-      </div>
-      </div>
-
-      <div class="sheet-panel">
-        <strong style="font-size:12px;">✈️ Real América</strong>
-        <div class="form-group" style="margin-top:6px;">
-          <select id="goalPlayerAway"><option value="p_t4_1">Atleta 1 - Real América</option><option value="p_t4_2">Atleta 2 - Real América</option><option value="p_t4_3">Atleta 3 - Real América</option><option value="p_t4_4">Atleta 4 - Real América</option><option value="p_t4_5">Atleta 5 - Real América</option></select>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-          <label style="margin:0;display:flex;align-items:center;gap:4px;color:#f87171;cursor:pointer;">
-            <input type="checkbox" id="ownGoalAway" style="width:auto;"> Gol Contra
-          </label>
-          <button type="button" class="btn btn-primary btn-sm" onclick="addMatchGoal('t4', 't3', 'goalPlayerAway', 'ownGoalAway')">+ Gol</button>
-        </div>
-        <div style="display:flex;gap:4px;margin-bottom:6px;">
-          <select id="cardTypeAway" style="width:105px;"><option value="yellow">🟨 Amarelo</option><option value="red">🟥 Vermelho</option></select>
-          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addMatchCard('t4', 'goalPlayerAway', 'cardTypeAway')">+ Cartão</button>
-        </div>
-        <div class="event-pill">
-        <span class="">⚽ Atleta 1 - Real América </span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(3)">✕</button>
-      </div><div class="event-pill">
-        <span class="own-goal-text">⚽ Atleta 1 - Real América (Contra)</span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(4)">✕</button>
-      </div><div class="event-pill">
-        <span class="">⚽ Atleta 5 - Real América </span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(5)">✕</button>
-      </div><div class="event-pill">
-        <span>🟨 Atleta 1 - Real América</span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchCard(0)">✕</button>
-      </div><div class="event-pill">
-        <span>🟥 Atleta 5 - Real América</span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchCard(1)">✕</button>
-      </div>
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveMatchModal()">💾 Salvar Súmula</button>
-  </div>
+    <div id="matchModalBody"></div>
   </div>
 </div>
 
+<script id="embeddedStateJson" type="application/json">{"settings":{"champName":"Campeonato Municipal de Futebol Amador de Esmeraldas","subName":"Prefeitura Municipal de Esmeraldas","logos":{"champ":"","city":"","sport":""},"adminPass":"1234","adminEmail":"","teamCount":8,"yellowLimit":3,"tiebreakers":[{"id":"pts","label":"Pontos (P)"},{"id":"wins","label":"Vitórias (V)"},{"id":"gd","label":"Saldo de Gols (SG)"},{"id":"gf","label":"Gols Pró (GP)"},{"id":"h2h","label":"Confronto Direto"},{"id":"gc","label":"Menor Gols Sofridos (GC)"},{"id":"cards","label":"Menor Cartões (Disciplina)"}]},"venues":["Estádio Municipal","Campo do Centro","Arena Bairro Novo","Complexo Esportivo"],"teams":[{"id":"t1","name":"Atlético Central","group":"A","homeVenue":"Estádio Municipal","crest":"","eliminatedByWO":false},{"id":"t2","name":"União Esportiva","group":"A","homeVenue":"Campo do Centro","crest":"","eliminatedByWO":false},{"id":"t3","name":"Vila Nova FC","group":"A","homeVenue":"Arena Bairro Novo","crest":"","eliminatedByWO":false},{"id":"t4","name":"Real América","group":"A","homeVenue":"Complexo Esportivo","crest":"","eliminatedByWO":false},{"id":"t5","name":"Cruzeiro do Sul","group":"B","homeVenue":"Estádio Municipal","crest":"","eliminatedByWO":false},{"id":"t6","name":"Estrela Verde","group":"B","homeVenue":"Campo do Centro","crest":"","eliminatedByWO":true},{"id":"t7","name":"Juventude FC","group":"B","homeVenue":"Arena Bairro Novo","crest":"","eliminatedByWO":false},{"id":"t8","name":"Independente EC","group":"B","homeVenue":"Complexo Esportivo","crest":"","eliminatedByWO":true}],"players":[{"id":"p_t1_1","teamId":"t1","name":"Atleta 1 - Atlético Central"},{"id":"p_t1_2","teamId":"t1","name":"Atleta 2 - Atlético Central"},{"id":"p_t1_3","teamId":"t1","name":"Atleta 3 - Atlético Central"},{"id":"p_t1_4","teamId":"t1","name":"Atleta 4 - Atlético Central"},{"id":"p_t1_5","teamId":"t1","name":"Atleta 5 - Atlético Central"},{"id":"p_t2_1","teamId":"t2","name":"Atleta 1 - União Esportiva"},{"id":"p_t2_2","teamId":"t2","name":"Atleta 2 - União Esportiva"},{"id":"p_t2_3","teamId":"t2","name":"Atleta 3 - União Esportiva"},{"id":"p_t2_4","teamId":"t2","name":"Atleta 4 - União Esportiva"},{"id":"p_t2_5","teamId":"t2","name":"Atleta 5 - União Esportiva"},{"id":"p_t3_1","teamId":"t3","name":"Atleta 1 - Vila Nova FC"},{"id":"p_t3_2","teamId":"t3","name":"Atleta 2 - Vila Nova FC"},{"id":"p_t3_3","teamId":"t3","name":"Atleta 3 - Vila Nova FC"},{"id":"p_t3_4","teamId":"t3","name":"Atleta 4 - Vila Nova FC"},{"id":"p_t3_5","teamId":"t3","name":"Atleta 5 - Vila Nova FC"},{"id":"p_t4_1","teamId":"t4","name":"Atleta 1 - Real América"},{"id":"p_t4_2","teamId":"t4","name":"Atleta 2 - Real América"},{"id":"p_t4_3","teamId":"t4","name":"Atleta 3 - Real América"},{"id":"p_t4_4","teamId":"t4","name":"Atleta 4 - Real América"},{"id":"p_t4_5","teamId":"t4","name":"Atleta 5 - Real América"},{"id":"p_t5_1","teamId":"t5","name":"Atleta 1 - Cruzeiro do Sul"},{"id":"p_t5_2","teamId":"t5","name":"Atleta 2 - Cruzeiro do Sul"},{"id":"p_t5_3","teamId":"t5","name":"Atleta 3 - Cruzeiro do Sul"},{"id":"p_t5_4","teamId":"t5","name":"Atleta 4 - Cruzeiro do Sul"},{"id":"p_t5_5","teamId":"t5","name":"Atleta 5 - Cruzeiro do Sul"},{"id":"p_t6_1","teamId":"t6","name":"Atleta 1 - Estrela Verde"},{"id":"p_t6_2","teamId":"t6","name":"Atleta 2 - Estrela Verde"},{"id":"p_t6_3","teamId":"t6","name":"Atleta 3 - Estrela Verde"},{"id":"p_t6_4","teamId":"t6","name":"Atleta 4 - Estrela Verde"},{"id":"p_t6_5","teamId":"t6","name":"Atleta 5 - Estrela Verde"},{"id":"p_t7_1","teamId":"t7","name":"Atleta 1 - Juventude FC"},{"id":"p_t7_2","teamId":"t7","name":"Atleta 2 - Juventude FC"},{"id":"p_t7_3","teamId":"t7","name":"Atleta 3 - Juventude FC"},{"id":"p_t7_4","teamId":"t7","name":"Atleta 4 - Juventude FC"},{"id":"p_t7_5","teamId":"t7","name":"Atleta 5 - Juventude FC"},{"id":"p_t8_1","teamId":"t8","name":"Atleta 1 - Independente EC"},{"id":"p_t8_2","teamId":"t8","name":"Atleta 2 - Independente EC"},{"id":"p_t8_3","teamId":"t8","name":"Atleta 3 - Independente EC"},{"id":"p_t8_4","teamId":"t8","name":"Atleta 4 - Independente EC"},{"id":"p_t8_5","teamId":"t8","name":"Atleta 5 - Independente EC"}],"matches":[{"id":"m1","stage":"group","group":"A","round":1,"homeId":"t1","awayId":"t4","homeScore":2,"awayScore":3,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false},{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false}],"cards":[{"teamId":"t1","playerId":"p_t1_1","type":"yellow"}]},{"id":"m2","stage":"group","group":"A","round":1,"homeId":"t2","awayId":"t3","homeScore":2,"awayScore":2,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Campo do Centro","goals":[{"teamId":"t2","creditedTeamId":"t2","playerId":"p_t2_1","ownGoal":false},{"teamId":"t2","creditedTeamId":"t2","playerId":"p_t2_1","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_1","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_1","ownGoal":false}],"cards":[{"teamId":"t3","playerId":"p_t3_1","type":"yellow"},{"teamId":"t3","playerId":"p_t3_1","type":"yellow"},{"teamId":"t2","playerId":"p_t2_1","type":"yellow"},{"teamId":"t2","playerId":"p_t2_1","type":"yellow"}]},{"id":"m7","stage":"group","group":"B","round":1,"homeId":"t5","awayId":"t8","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t5","date":"","time":"15:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"m8","stage":"group","group":"B","round":1,"homeId":"t6","awayId":"t7","homeScore":0,"awayScore":3,"played":true,"woWinnerId":"t7","date":"","time":"15:00","venue":"Campo do Centro","goals":[],"cards":[]},{"id":"m3","stage":"group","group":"A","round":2,"homeId":"t1","awayId":"t3","homeScore":1,"awayScore":1,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_1","ownGoal":false},{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false}],"cards":[{"teamId":"t1","playerId":"p_t1_3","type":"red"},{"teamId":"t3","playerId":"p_t3_3","type":"red"}]},{"id":"m4","stage":"group","group":"A","round":2,"homeId":"t4","awayId":"t2","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"15:00","venue":"Complexo Esportivo","goals":[],"cards":[]},{"id":"m9","stage":"group","group":"B","round":2,"homeId":"t5","awayId":"t7","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"m10","stage":"group","group":"B","round":2,"homeId":"t8","awayId":"t6","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t8","date":"","time":"15:00","venue":"Complexo Esportivo","goals":[],"cards":[]},{"id":"m5","stage":"group","group":"A","round":3,"homeId":"t1","awayId":"t2","homeScore":2,"awayScore":0,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false},{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_4","ownGoal":false}],"cards":[{"teamId":"t2","playerId":"p_t2_1","type":"yellow"},{"teamId":"t2","playerId":"p_t2_3","type":"yellow"},{"teamId":"t2","playerId":"p_t2_5","type":"yellow"},{"teamId":"t1","playerId":"p_t1_1","type":"yellow"}]},{"id":"m6","stage":"group","group":"A","round":3,"homeId":"t3","awayId":"t4","homeScore":4,"awayScore":2,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Arena Bairro Novo","goals":[{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_2","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_3","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_5","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t3","playerId":"p_t4_1","ownGoal":true},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_5","ownGoal":false}],"cards":[{"teamId":"t4","playerId":"p_t4_1","type":"yellow"},{"teamId":"t4","playerId":"p_t4_5","type":"red"},{"teamId":"t3","playerId":"p_t3_4","type":"red"}]},{"id":"m11","stage":"group","group":"B","round":3,"homeId":"t5","awayId":"t6","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t5","date":"","time":"15:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"m12","stage":"group","group":"B","round":3,"homeId":"t7","awayId":"t8","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t7","date":"","time":"15:00","venue":"Arena Bairro Novo","goals":[],"cards":[]}],"knockout":[{"id":"ko_sf1","phase":"Semifinal","label":"Semifinal 1 (1º A x 2º B)","homeId":"t3","awayId":"t7","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"14:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"ko_sf2","phase":"Semifinal","label":"Semifinal 2 (1º B x 2º A)","homeId":"t5","awayId":"t1","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"16:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"ko_f1","phase":"Final","label":"Grande Final","homeId":null,"awayId":null,"homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"16:00","venue":"Estádio Municipal","goals":[],"cards":[]}]}</script>
+
 <script>
-const STORAGE_KEY = 'copagestor_pro_v17';
+const STORAGE_KEY = 'copagestor_pro_v20';
 const DEFAULT_TIEBREAKERS = [
   { id: 'pts', label: 'Pontos (P)' },
   { id: 'wins', label: 'Vitórias (V)' },
@@ -1569,18 +540,28 @@ let isAdmin = false;
 let pending2FACode = null;
 let pending2FAExpires = 0;
 
+function getEmbeddedState() {
+  try {
+    const el = document.getElementById('embeddedStateJson');
+    if (el && el.textContent && el.textContent.trim()) {
+      return JSON.parse(el.textContent.trim());
+    }
+  } catch (e) {}
+  return null;
+}
+
 function downloadNetlifyBundleWithData() {
   try {
     const cleanState = JSON.parse(JSON.stringify(state));
     const serialized = JSON.stringify(cleanState).replace(/<\/script/gi, '<\\/script');
-    let fullHtml = document.documentElement.outerHTML;
-    if (!fullHtml.startsWith('<!DOCTYPE html>')) {
-      fullHtml = '<!DOCTYPE html>\n' + fullHtml;
+    const embeddedEl = document.getElementById('embeddedStateJson');
+    if (embeddedEl) {
+      embeddedEl.textContent = serialized;
     }
-    fullHtml = fullHtml.replace(
-      'const EMBEDDED_INITIAL_STATE = {"settings":{"champName":"Campeonato Municipal de Futebol Amador de Esmeraldas","subName":"Prefeitura Municipal de Esmeraldas","logos":{"champ":"","city":"","sport":""},"adminPass":"1234","adminEmail":"","teamCount":8,"yellowLimit":3,"tiebreakers":[{"id":"pts","label":"Pontos (P)"},{"id":"wins","label":"Vitórias (V)"},{"id":"gd","label":"Saldo de Gols (SG)"},{"id":"gf","label":"Gols Pró (GP)"},{"id":"h2h","label":"Confronto Direto"},{"id":"gc","label":"Menor Gols Sofridos (GC)"},{"id":"cards","label":"Menor Cartões (Disciplina)"}]},"venues":["Estádio Municipal","Campo do Centro","Arena Bairro Novo","Complexo Esportivo"],"teams":[{"id":"t1","name":"Atlético Central","group":"A","homeVenue":"Estádio Municipal","crest":"","eliminatedByWO":false},{"id":"t2","name":"União Esportiva","group":"A","homeVenue":"Campo do Centro","crest":"","eliminatedByWO":false},{"id":"t3","name":"Vila Nova FC","group":"A","homeVenue":"Arena Bairro Novo","crest":"","eliminatedByWO":false},{"id":"t4","name":"Real América","group":"A","homeVenue":"Complexo Esportivo","crest":"","eliminatedByWO":false},{"id":"t5","name":"Cruzeiro do Sul","group":"B","homeVenue":"Estádio Municipal","crest":"","eliminatedByWO":false},{"id":"t6","name":"Estrela Verde","group":"B","homeVenue":"Campo do Centro","crest":"","eliminatedByWO":true},{"id":"t7","name":"Juventude FC","group":"B","homeVenue":"Arena Bairro Novo","crest":"","eliminatedByWO":false},{"id":"t8","name":"Independente EC","group":"B","homeVenue":"Complexo Esportivo","crest":"","eliminatedByWO":true}],"players":[{"id":"p_t1_1","teamId":"t1","name":"Atleta 1 - Atlético Central"},{"id":"p_t1_2","teamId":"t1","name":"Atleta 2 - Atlético Central"},{"id":"p_t1_3","teamId":"t1","name":"Atleta 3 - Atlético Central"},{"id":"p_t1_4","teamId":"t1","name":"Atleta 4 - Atlético Central"},{"id":"p_t1_5","teamId":"t1","name":"Atleta 5 - Atlético Central"},{"id":"p_t2_1","teamId":"t2","name":"Atleta 1 - União Esportiva"},{"id":"p_t2_2","teamId":"t2","name":"Atleta 2 - União Esportiva"},{"id":"p_t2_3","teamId":"t2","name":"Atleta 3 - União Esportiva"},{"id":"p_t2_4","teamId":"t2","name":"Atleta 4 - União Esportiva"},{"id":"p_t2_5","teamId":"t2","name":"Atleta 5 - União Esportiva"},{"id":"p_t3_1","teamId":"t3","name":"Atleta 1 - Vila Nova FC"},{"id":"p_t3_2","teamId":"t3","name":"Atleta 2 - Vila Nova FC"},{"id":"p_t3_3","teamId":"t3","name":"Atleta 3 - Vila Nova FC"},{"id":"p_t3_4","teamId":"t3","name":"Atleta 4 - Vila Nova FC"},{"id":"p_t3_5","teamId":"t3","name":"Atleta 5 - Vila Nova FC"},{"id":"p_t4_1","teamId":"t4","name":"Atleta 1 - Real América"},{"id":"p_t4_2","teamId":"t4","name":"Atleta 2 - Real América"},{"id":"p_t4_3","teamId":"t4","name":"Atleta 3 - Real América"},{"id":"p_t4_4","teamId":"t4","name":"Atleta 4 - Real América"},{"id":"p_t4_5","teamId":"t4","name":"Atleta 5 - Real América"},{"id":"p_t5_1","teamId":"t5","name":"Atleta 1 - Cruzeiro do Sul"},{"id":"p_t5_2","teamId":"t5","name":"Atleta 2 - Cruzeiro do Sul"},{"id":"p_t5_3","teamId":"t5","name":"Atleta 3 - Cruzeiro do Sul"},{"id":"p_t5_4","teamId":"t5","name":"Atleta 4 - Cruzeiro do Sul"},{"id":"p_t5_5","teamId":"t5","name":"Atleta 5 - Cruzeiro do Sul"},{"id":"p_t6_1","teamId":"t6","name":"Atleta 1 - Estrela Verde"},{"id":"p_t6_2","teamId":"t6","name":"Atleta 2 - Estrela Verde"},{"id":"p_t6_3","teamId":"t6","name":"Atleta 3 - Estrela Verde"},{"id":"p_t6_4","teamId":"t6","name":"Atleta 4 - Estrela Verde"},{"id":"p_t6_5","teamId":"t6","name":"Atleta 5 - Estrela Verde"},{"id":"p_t7_1","teamId":"t7","name":"Atleta 1 - Juventude FC"},{"id":"p_t7_2","teamId":"t7","name":"Atleta 2 - Juventude FC"},{"id":"p_t7_3","teamId":"t7","name":"Atleta 3 - Juventude FC"},{"id":"p_t7_4","teamId":"t7","name":"Atleta 4 - Juventude FC"},{"id":"p_t7_5","teamId":"t7","name":"Atleta 5 - Juventude FC"},{"id":"p_t8_1","teamId":"t8","name":"Atleta 1 - Independente EC"},{"id":"p_t8_2","teamId":"t8","name":"Atleta 2 - Independente EC"},{"id":"p_t8_3","teamId":"t8","name":"Atleta 3 - Independente EC"},{"id":"p_t8_4","teamId":"t8","name":"Atleta 4 - Independente EC"},{"id":"p_t8_5","teamId":"t8","name":"Atleta 5 - Independente EC"}],"matches":[{"id":"m1","stage":"group","group":"A","round":1,"homeId":"t1","awayId":"t4","homeScore":2,"awayScore":3,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false},{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false}],"cards":[{"teamId":"t1","playerId":"p_t1_1","type":"yellow"}]},{"id":"m2","stage":"group","group":"A","round":1,"homeId":"t2","awayId":"t3","homeScore":2,"awayScore":2,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Campo do Centro","goals":[{"teamId":"t2","creditedTeamId":"t2","playerId":"p_t2_1","ownGoal":false},{"teamId":"t2","creditedTeamId":"t2","playerId":"p_t2_1","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_1","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_1","ownGoal":false}],"cards":[{"teamId":"t3","playerId":"p_t3_1","type":"yellow"},{"teamId":"t3","playerId":"p_t3_1","type":"yellow"},{"teamId":"t2","playerId":"p_t2_1","type":"yellow"},{"teamId":"t2","playerId":"p_t2_1","type":"yellow"}]},{"id":"m7","stage":"group","group":"B","round":1,"homeId":"t5","awayId":"t8","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t5","date":"","time":"15:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"m8","stage":"group","group":"B","round":1,"homeId":"t6","awayId":"t7","homeScore":0,"awayScore":3,"played":true,"woWinnerId":"t7","date":"","time":"15:00","venue":"Campo do Centro","goals":[],"cards":[]},{"id":"m3","stage":"group","group":"A","round":2,"homeId":"t1","awayId":"t3","homeScore":1,"awayScore":1,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_1","ownGoal":false},{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false}],"cards":[{"teamId":"t1","playerId":"p_t1_3","type":"red"},{"teamId":"t3","playerId":"p_t3_3","type":"red"}]},{"id":"m4","stage":"group","group":"A","round":2,"homeId":"t4","awayId":"t2","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"15:00","venue":"Complexo Esportivo","goals":[],"cards":[]},{"id":"m9","stage":"group","group":"B","round":2,"homeId":"t5","awayId":"t7","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"m10","stage":"group","group":"B","round":2,"homeId":"t8","awayId":"t6","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t8","date":"","time":"15:00","venue":"Complexo Esportivo","goals":[],"cards":[]},{"id":"m5","stage":"group","group":"A","round":3,"homeId":"t1","awayId":"t2","homeScore":2,"awayScore":0,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Estádio Municipal","goals":[{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_1","ownGoal":false},{"teamId":"t1","creditedTeamId":"t1","playerId":"p_t1_4","ownGoal":false}],"cards":[{"teamId":"t2","playerId":"p_t2_1","type":"yellow"},{"teamId":"t2","playerId":"p_t2_3","type":"yellow"},{"teamId":"t2","playerId":"p_t2_5","type":"yellow"},{"teamId":"t1","playerId":"p_t1_1","type":"yellow"}]},{"id":"m6","stage":"group","group":"A","round":3,"homeId":"t3","awayId":"t4","homeScore":4,"awayScore":2,"played":true,"woWinnerId":null,"date":"","time":"15:00","venue":"Arena Bairro Novo","goals":[{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_2","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_3","ownGoal":false},{"teamId":"t3","creditedTeamId":"t3","playerId":"p_t3_5","ownGoal":false},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_1","ownGoal":false},{"teamId":"t4","creditedTeamId":"t3","playerId":"p_t4_1","ownGoal":true},{"teamId":"t4","creditedTeamId":"t4","playerId":"p_t4_5","ownGoal":false}],"cards":[{"teamId":"t4","playerId":"p_t4_1","type":"yellow"},{"teamId":"t4","playerId":"p_t4_5","type":"red"},{"teamId":"t3","playerId":"p_t3_4","type":"red"}]},{"id":"m11","stage":"group","group":"B","round":3,"homeId":"t5","awayId":"t6","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t5","date":"","time":"15:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"m12","stage":"group","group":"B","round":3,"homeId":"t7","awayId":"t8","homeScore":3,"awayScore":0,"played":true,"woWinnerId":"t7","date":"","time":"15:00","venue":"Arena Bairro Novo","goals":[],"cards":[]}],"knockout":[{"id":"ko_sf1","phase":"Semifinal","label":"Semifinal 1 (1º A x 2º B)","homeId":"t3","awayId":"t7","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"14:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"ko_sf2","phase":"Semifinal","label":"Semifinal 2 (1º B x 2º A)","homeId":"t5","awayId":"t1","homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"16:00","venue":"Estádio Municipal","goals":[],"cards":[]},{"id":"ko_f1","phase":"Final","label":"Grande Final","homeId":null,"awayId":null,"homeScore":null,"awayScore":null,"played":false,"woWinnerId":null,"date":"","time":"16:00","venue":"Estádio Municipal","goals":[],"cards":[]}]};',
-      'const EMBEDDED_INITIAL_STATE = ' + serialized + ';'
-    );
+    const cloneDoc = document.documentElement.cloneNode(true);
+    const toastEl = cloneDoc.querySelector('#toastMsg');
+    if (toastEl) toastEl.style.display = 'none';
+    let fullHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
     const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1590,7 +571,7 @@ function downloadNetlifyBundleWithData() {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast('index.html pronto para o Netlify baixado!');
+    showToast('index.html atualizado baixado com sucesso!');
   } catch (err) {
     alert('Erro ao gerar index.html: ' + err.message);
   }
@@ -1696,7 +677,6 @@ function createDefaultState() {
   return s;
 }
 
-const EMBEDDED_INITIAL_STATE = null;
 let state = loadState();
 
 function normalizeState(parsed) {
@@ -1716,7 +696,6 @@ function normalizeState(parsed) {
   if (!parsed.settings.yellowLimit) {
     parsed.settings.yellowLimit = 3;
   }
-  // Substitui apenas os nomes genéricos antigos; nomes personalizados são mantidos.
   if (!parsed.settings.champName || LEGACY_CHAMP_NAMES.includes(parsed.settings.champName)) {
     parsed.settings.champName = DEFAULT_CHAMP_NAME;
   }
@@ -1727,35 +706,16 @@ function normalizeState(parsed) {
 }
 
 function loadState() {
-  const keysToCheck = [
-    STORAGE_KEY,
-    'copagestor_pro_v19',
-    'copagestor_pro_v18',
-    'copagestor_pro_v17',
-    'copagestor_pro_v16',
-    'copagestor_pro_v15',
-    'copagestor_pro_v14',
-    'copagestor_pro_v13',
-    'copagestor_pro_v12',
-    'copagestor_pro_v11',
-    'copagestor_pro_v9',
-    'copagestor_pro_v8',
-    'copagestor_pro_v5',
-    'copagestor_pro_v4'
-  ];
   try {
-    for (const k of keysToCheck) {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
       const normalized = normalizeState(JSON.parse(raw));
-      if (normalized) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized)); } catch (e2) {}
-        return normalized;
-      }
+      if (normalized) return normalized;
     }
   } catch (e) {}
-  if (EMBEDDED_INITIAL_STATE) {
-    const embeddedNorm = normalizeState(JSON.parse(JSON.stringify(EMBEDDED_INITIAL_STATE)));
+  const embedded = getEmbeddedState();
+  if (embedded) {
+    const embeddedNorm = normalizeState(embedded);
     if (embeddedNorm) return embeddedNorm;
   }
   return createDefaultState();
@@ -1768,9 +728,7 @@ function saveState() {
 }
 
 function getGroupDistribution(count) {
-  // 4 ou 5 equipes: chave única (Grupo A) classificando os 2 melhores direto para a Final
   if (count <= 5) return ['A'];
-  // Demais quantidades (6 a 32): máximo 4 equipes por grupo (2 a 8 grupos)
   const groupsCount = Math.min(8, Math.max(2, Math.ceil(count / 4)));
   return 'ABCDEFGH'.slice(0, groupsCount).split('');
 }
@@ -1780,7 +738,6 @@ function getGroupSizesForCount(count) {
   const gCount = letters.length;
   const base = Math.floor(count / gCount);
   const rem = count % gCount;
-  // Primeiros 'rem' grupos ficam com 4 equipes e os demais com 3 (ou base)
   return letters.map((letter, idx) => ({
     letter,
     size: base + (idx < rem ? 1 : 0)
@@ -1842,12 +799,10 @@ function buildKnockoutBracket(teams, venues) {
   if (letters.length === 1) {
     ko.push({ id: 'ko_f1', phase: 'Final', label: 'Final (1º A x 2º A)', homeId: null, awayId: null, homeScore: null, awayScore: null, played: false, woWinnerId: null, date: '', time: '16:00', venue: defaultVenue, goals: [], cards: [] });
   } else if (letters.length === 2 || letters.length === 3 || totalTeams <= 12) {
-    // 2 ou 3 chaves (até 12 equipes): Semifinal + Final (sem Quartas de Final)
     ko.push({ id: 'ko_sf1', phase: 'Semifinal', label: letters.length === 3 ? 'Semifinal 1 (1º Melhor Geral x Melhor 2º Geral)' : 'Semifinal 1 (1º A x 2º B)', homeId: null, awayId: null, homeScore: null, awayScore: null, played: false, woWinnerId: null, date: '', time: '14:00', venue: defaultVenue, goals: [], cards: [] });
     ko.push({ id: 'ko_sf2', phase: 'Semifinal', label: letters.length === 3 ? 'Semifinal 2 (2º Melhor 1º x 3º Melhor 1º)' : 'Semifinal 2 (1º B x 2º A)', homeId: null, awayId: null, homeScore: null, awayScore: null, played: false, woWinnerId: null, date: '', time: '16:00', venue: defaultVenue, goals: [], cards: [] });
     ko.push({ id: 'ko_f1', phase: 'Final', label: 'Grande Final', homeId: null, awayId: null, homeScore: null, awayScore: null, played: false, woWinnerId: null, date: '', time: '16:00', venue: defaultVenue, goals: [], cards: [] });
   } else {
-    // 13 a 32 equipes (4 a 8 grupos): Quartas de Final -> Semifinal -> Final
     const qfLabels = letters.length === 4
       ? ['Quartas 1 (1º A x 2º B)', 'Quartas 2 (1º B x 2º A)', 'Quartas 3 (1º C x 2º D)', 'Quartas 4 (1º D x 2º C)']
       : ['Quartas 1 (1º Geral x 8º Geral)', 'Quartas 2 (2º Geral x 7º Geral)', 'Quartas 3 (3º Geral x 6º Geral)', 'Quartas 4 (4º Geral x 5º Geral)'];
@@ -1875,10 +830,10 @@ function handleModeToggle() {
   if (isAdmin) {
     isAdmin = false;
     if (state.teams.length <= 12 && state.knockout.some(k => k.phase === 'Quartas de Final')) {
-  state.knockout = buildKnockoutBracket(state.teams, state.venues);
-  saveState();
-}
-updateAdminUI();
+      state.knockout = buildKnockoutBracket(state.teams, state.venues);
+      saveState();
+    }
+    updateAdminUI();
     showToast('Modo Torcedor ativado');
   } else {
     openAdminLoginModal();
@@ -1902,10 +857,10 @@ function submitAdminLogin() {
     isAdmin = true;
     closeModal('adminLoginModal');
     if (state.teams.length <= 12 && state.knockout.some(k => k.phase === 'Quartas de Final')) {
-  state.knockout = buildKnockoutBracket(state.teams, state.venues);
-  saveState();
-}
-updateAdminUI();
+      state.knockout = buildKnockoutBracket(state.teams, state.venues);
+      saveState();
+    }
+    updateAdminUI();
     showToast('Modo Administrador ativado!');
   } else {
     alert('Senha incorreta.');
@@ -2001,7 +956,6 @@ function getQualifiedTeamsForKnockout() {
       rows.slice(0, 2).forEach(r => directIds.add(r.team.id));
     });
   } else if (gCount === 3 || totalTeams <= 12) {
-    // 3 chaves (9 a 12 equipes): 1º de cada chave (3) + melhor 2º colocado geral (1) = 4 para Semifinal
     const secondsPool = [];
     letters.forEach(g => {
       const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
@@ -2011,13 +965,11 @@ function getQualifiedTeamsForKnockout() {
     secondsPool.sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.gd - a.gd || b.gf - a.gf);
     if (secondsPool[0]) wildcardIds.add(secondsPool[0].team.id);
   } else if (gCount === 4) {
-    // 4 grupos (13 a 16 equipes): 2 melhores de cada grupo = 8 para Quartas de Final
     letters.forEach(g => {
       const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
       rows.slice(0, 2).forEach(r => directIds.add(r.team.id));
     });
   } else {
-    // 5 a 8 grupos (17 a 32 equipes): 1º de cada grupo + melhores 2ºs colocados até fechar 8 equipes nas Quartas
     const secondsPool = [];
     letters.forEach(g => {
       const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
@@ -2441,7 +1393,6 @@ function syncKnockoutFromGroups() {
     firsts.sort(sortByCampaign);
     others.sort(sortByCampaign);
     const seeded8 = [...firsts, ...others].slice(0, 8);
-    // Cruzamento olímpico 1ºx8º, 2ºx7º, 3ºx6º, 4ºx5º
     const pairs = [[0, 7], [1, 6], [2, 5], [3, 4]];
     pairs.forEach(([hIdx, aIdx], qIdx) => {
       state.knockout[qIdx].homeId = seeded8[hIdx]?.team.id || null;
@@ -2450,7 +1401,7 @@ function syncKnockoutFromGroups() {
   }
   saveState();
   renderKnockout();
-  showToast('8 Classificados atualizados nas Quartas de Final!');
+  showToast('Classificados atualizados no Mata-Mata!');
 }
 
 /* HIGHLIGHTS */
@@ -2730,7 +1681,6 @@ function applySelectedTeamCount() {
   state.teams = newTeams;
   state.settings.teamCount = count;
   const freshMatches = buildGroupMatches(state.teams, state.venues);
-  // Preserva placares, gols e cartões já lançados para confrontos iguais
   state.matches = freshMatches.map(fm => {
     const prev = oldMatchesMap[fm.homeId + '__' + fm.awayId];
     if (prev && prev.group === fm.group) {
@@ -2917,144 +1867,4 @@ if (state.teams.length <= 12 && state.knockout.some(k => k.phase === 'Quartas de
 }
 updateAdminUI();
 </script>
-
-
-<script async="" src="/.netlify/scripts/ar" data-netlify-deploy-id="6b15866d6f7a901a43f6dff7" data-netlify-site-id="35a3a354-5600-4c48-aa58-2afed78d5547" data-agent-runner-id="6b158574902140c8a8ffcd04"></script>
-<script async="" src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="35a3a354-5600-4c48-aa58-2afed78d5547" data-app-host="app.netlify.com"></script>
-
-<script async="" src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="01118673-47b0-4eca-99cc-f7aa17d949c3" data-app-host="app.netlify.com" data-account-tier="free"></script>
-<iframe id="nl-badge-frame" title="Powered by Netlify" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;style&gt;
-    :root{--nl-vw:1920px;--nl-vh:953px}
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;background:transparent;overflow:hidden}
-    body{display:flex;align-items:flex-end;justify-content:flex-end;height:100vh;
-      padding:8px 18px 18px 8px;
-      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#f4f9f9;-webkit-font-smoothing:antialiased}
-    .nl-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:max-content;max-width:calc(var(--nl-vw,100vw) - 26px)}
-    button{font-family:inherit;cursor:pointer}
-    :focus-visible{outline:2px solid #32e6e2;outline-offset:2px;border-radius:6px}
-    .nl-icon-btn{position:relative;flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid transparent;background:transparent;color:#d5e3e6;transition:background .15s ease,color .15s ease}
-    .nl-icon-btn:hover{background:rgba(255,255,255,0.08);color:#f4f9f9}
-    .nl-tap::after{content:&quot;&quot;;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-      width:max(100%,44px);height:max(100%,44px)}
-    @keyframes nl-rise{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-    @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
-  
-      .nl-card{position:relative;display:none;width:min(340px,calc(var(--nl-vw,100vw) - 26px));max-height:calc(var(--nl-vh,100vh) - 84px);overflow-y:auto;background:linear-gradient(180deg,#132832 0%,#0e1e25 100%);border:1px solid rgba(255,255,255,0.09);border-radius:18px;padding:18px;transform-origin:bottom right;animation:nl-rise .3s cubic-bezier(.34,1.4,.4,1) both}
-      .nl-card.open{display:block}
-      .nl-card-close{position:absolute;top:10px;right:10px}
-      .nl-card h2{margin:0;padding-right:30px;font-size:16px;font-weight:750;letter-spacing:-0.015em;line-height:1.35}
-      .nl-card h2 em{font-style:normal;background:linear-gradient(90deg,#32e6e2,#4d7cfe,#9a6bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-      .nl-card p{margin:8px 0 0;font-size:12.5px;color:#d5e3e6}
-      .nl-prompt{position:relative;margin-top:14px;background:#10222b;border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:10px 12px;transition:border-color .15s ease,box-shadow .15s ease}
-      .nl-prompt:focus-within{border-color:#05bdba;box-shadow:0 0 0 3px rgba(5,189,186,0.18)}
-      .nl-prompt textarea{display:block;width:100%;height:38px;resize:none;border:0;outline:none;background:transparent;color:#f4f9f9;font:inherit;font-size:13px;line-height:19px;padding:0 28px 0 0}
-      .nl-prompt textarea::placeholder{color:#a9bdc2}
-      .nl-send{position:absolute;right:9px;bottom:9px;width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:#05bdba;color:#02191b;transition:background .15s ease}
-      .nl-send:hover{background:#32e6e2}
-      @media (pointer: coarse){
-        .nl-prompt textarea{font-size:16px;line-height:21px;height:42px}
-      }
-      .nl-or{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#a9bdc2}
-      .nl-or::before,.nl-or::after{content:&quot;&quot;;flex:1;height:1px;background:rgba(255,255,255,0.09)}
-      .nl-drop{display:flex;align-items:center;justify-content:space-between;gap:6px;text-decoration:none;background:#1b3a45;border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;color:#cfe0e3;transition:background .15s ease,color .15s ease,border-color .15s ease}
-      .nl-drop:hover{background:#224753;color:#f4f9f9;border-color:rgba(50,230,226,0.3)}
-      .nl-drop .nl-arrow{transition:transform .18s cubic-bezier(.34,1.4,.4,1)}
-      .nl-drop:hover .nl-arrow{transform:translateX(3px)}
-      .nl-badge{display:flex;align-items:center;gap:9px;white-space:nowrap;border:1px solid rgba(255,255,255,0.09);background:linear-gradient(180deg,#142b34,#0e1e25);color:#f4f9f9;border-radius:999px;padding:9px 14px 9px 11px;font-size:13px;font-weight:600;letter-spacing:0.01em;transition:border-color .2s ease}
-      .nl-badge:hover{border-color:rgba(50,230,226,0.26)}
-      .nl-hide{display:block;width:100%;margin-top:10px;border:0;background:transparent;color:#a9bdc2;font-size:11.5px;font-weight:600;padding:4px;border-radius:8px;transition:color .15s ease}
-      .nl-hide:hover{color:#d5e3e6;text-decoration:underline}
-      .nl-badge-label{color:#d5e3e6;font-weight:500}
-      .nl-badge-brand{font-weight:750}
-    &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-      &lt;div class=&quot;nl-wrap&quot;&gt;
-        &lt;section class=&quot;nl-card&quot; id=&quot;nl-card&quot; aria-label=&quot;Build your own site on Netlify&quot;&gt;
-          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-card-close&quot; id=&quot;nl-card-close&quot; aria-label=&quot;Close&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
-          &lt;h2&gt;&lt;em&gt;Build your own site with Netlify&lt;/em&gt;&lt;/h2&gt;
-          &lt;p&gt;Describe what you want, and an AI agent designs, builds and deploys it in minutes.&lt;/p&gt;
-          &lt;form class=&quot;nl-prompt&quot; action=&quot;https://app.netlify.com/start&quot; method=&quot;get&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;
-            &lt;textarea name=&quot;prompt&quot; rows=&quot;2&quot; required maxlength=&quot;300&quot; autocomplete=&quot;off&quot;
-                      enterkeyhint=&quot;go&quot;
-                      placeholder=&quot;A shop for my handmade surfboards&amp;hellip;&quot;
-                      aria-label=&quot;Describe the site you want to build&quot;&gt;&lt;/textarea&gt;
-            &lt;button type=&quot;submit&quot; class=&quot;nl-send nl-tap&quot; aria-label=&quot;Build this site&quot;&gt;&lt;svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 12.75v-9.5M3.9 7.35 8 3.25l4.1 4.1&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
-            &lt;input type=&quot;hidden&quot; name=&quot;utm_source&quot; value=&quot;netlify_badge&quot;&gt;
-            &lt;input type=&quot;hidden&quot; name=&quot;utm_campaign&quot; value=&quot;loops&quot;&gt;
-            &lt;input type=&quot;hidden&quot; name=&quot;utm_medium&quot; value=&quot;owned&quot;&gt;
-            &lt;input type=&quot;hidden&quot; name=&quot;utm_content&quot; value=&quot;prompt&quot;&gt;
-            &lt;input type=&quot;hidden&quot; name=&quot;utm_id&quot; value=&quot;01118673-47b0-4eca-99cc-f7aa17d949c3&quot;&gt;
-            
-          &lt;/form&gt;
-          &lt;div class=&quot;nl-or&quot;&gt;&lt;span&gt;or&lt;/span&gt;&lt;/div&gt;
-          &lt;a class=&quot;nl-drop&quot; href=&quot;https://app.netlify.com/drop?utm_source=netlify_badge&amp;utm_campaign=loops&amp;utm_medium=owned&amp;utm_content=drop&amp;utm_id=01118673-47b0-4eca-99cc-f7aa17d949c3&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;
-            &lt;span&gt;Drop a site you already have&lt;/span&gt;&lt;span class=&quot;nl-arrow&quot; aria-hidden=&quot;true&quot;&gt;&amp;rarr;&lt;/span&gt;
-          &lt;/a&gt;
-          
-        &lt;/section&gt;
-        &lt;button type=&quot;button&quot; class=&quot;nl-badge&quot; id=&quot;nl-badge&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;nl-card&quot;
-                aria-label=&quot;Powered by Netlify — build your own site&quot;&gt;
-          &lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;-45.625 -47.625 456.25 456.25&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
-    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z&quot; fill=&quot;white&quot;/&gt;
-    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z&quot; fill=&quot;white&quot;/&gt;
-    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z&quot; fill=&quot;white&quot;/&gt;
-    &lt;path d=&quot;M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z&quot; fill=&quot;white&quot;/&gt;&lt;/svg&gt;
-          &lt;span&gt;&lt;span class=&quot;nl-badge-label&quot;&gt;Powered by&lt;/span&gt; &lt;span class=&quot;nl-badge-brand&quot;&gt;Netlify&lt;/span&gt;&lt;/span&gt;
-        &lt;/button&gt;
-      &lt;/div&gt;
-      &lt;script&gt;
-        
-    function nlSend(){
-      var wrap=document.querySelector('.nl-wrap'),boxes=[];
-      for(var i=0;i&lt;wrap.children.length;i++){
-        var c=wrap.children[i];
-        if(!c.offsetWidth||!c.offsetHeight)continue;
-        boxes.push({x:c.offsetLeft-wrap.offsetLeft+8,
-                    y:c.offsetTop-wrap.offsetTop+8,
-                    w:c.offsetWidth,h:c.offsetHeight});
-      }
-      parent.postMessage({nlHud:'resize',
-        width:wrap.offsetWidth+26,
-        height:wrap.offsetHeight+26,
-        boxes:boxes},'*');
-    }
-    function nlSendSoon(){requestAnimationFrame(nlSend);}
-    window.addEventListener('load',nlSend);
-    window.addEventListener('message',function(e){
-      if(e.source!==parent||!e.data||e.data.nlHud!=='viewport')return;
-      var s=document.documentElement.style;
-      s.setProperty('--nl-vw',e.data.w+'px');
-      s.setProperty('--nl-vh',e.data.h+'px');
-      document.documentElement.classList.toggle('nl-narrow',e.data.w&lt;600);
-      nlSendSoon();
-    });
-    var nlCoarse=window.matchMedia('(pointer: coarse)').matches;
-    function nlSubmit(form){
-      if(form.requestSubmit)return form.requestSubmit();
-      if(form.checkValidity&amp;&amp;!form.checkValidity())
-        return form.reportValidity&amp;&amp;form.reportValidity();
-      form.submit();
-    }
-  
-        var badge=document.getElementById('nl-badge'),card=document.getElementById('nl-card'),
-            box=card.querySelector('textarea');
-        function setOpen(open){
-          card.classList.toggle('open',open);
-          badge.setAttribute('aria-expanded',open?'true':'false');
-          nlSendSoon();
-          if(open&amp;&amp;!nlCoarse)box.focus();
-        }
-        box.addEventListener('keydown',function(e){
-          if(e.key==='Enter'&amp;&amp;!e.shiftKey){e.preventDefault();nlSubmit(box.form);}
-        });
-        badge.addEventListener('click',function(){setOpen(!card.classList.contains('open'));});
-        document.getElementById('nl-card-close').addEventListener('click',function(){setOpen(false);badge.focus();});
-        document.addEventListener('keydown',function(e){
-          if(e.key==='Escape'&amp;&amp;card.classList.contains('open')){setOpen(false);badge.focus();}
-        });
-        card.addEventListener('click',function(e){
-          if(e.target.closest('#nl-hide'))parent.postMessage({nlHud:'state',value:'hidden'},'*');
-        });
-      &lt;/script&gt;
-    &lt;/body&gt;&lt;/html&gt;" style="position: fixed; bottom: 0px; right: 0px; border: 0px; margin: 0px; padding: 0px; background: transparent; color-scheme: dark; z-index: 2147483645; width: 197px; height: 64px; clip-path: path(&quot;M 3 3 H 184 V 51 H 3 Z&quot;);" data-nl-ready="1"></iframe><script async="" src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="01118673-47b0-4eca-99cc-f7aa17d949c3" data-app-host="app.netlify.com" data-account-tier="free"></script>
 </body></html>
