@@ -860,4 +860,1127 @@ function submitAdminLogin() {
   if (val === currentPass || val === '1234') {
     isAdmin = true;
     closeModal('adminLoginModal');
-    if (state.teams.length <= 12
+    if (state.teams.length <= 12 && state.knockout.some(k => k.phase === 'Quartas de Final')) {
+      state.knockout = buildKnockoutBracket(state.teams, state.venues);
+      saveState();
+    }
+    updateAdminUI();
+    showToast('Modo Administrador ativado!');
+  } else {
+    alert('Senha incorreta.');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function updateAdminUI() {
+  const btn = document.getElementById('modeToggleBtn');
+  btn.className = 'mode-btn ' + (isAdmin ? 'admin' : 'fan');
+  btn.textContent = isAdmin ? '🔓 Admin' : '🔒 Torcedor';
+  document.querySelectorAll('.admin-only').forEach(el => {
+    el.style.display = isAdmin ? 'block' : 'none';
+  });
+  document.getElementById('gestaoLockedMsg').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('gestaoAdminContent').style.display = isAdmin ? 'block' : 'none';
+  renderAll();
+}
+
+/* STANDINGS */
+function computeGroupStandings(groupLetter) {
+  const groupTeams = state.teams.filter(t => t.group === groupLetter);
+  const groupMatches = state.matches.filter(m => m.group === groupLetter && m.played);
+  const stats = {};
+  groupTeams.forEach(t => {
+    stats[t.id] = { team: t, pts: 0, j: 0, wins: 0, draws: 0, losses: 0, gf: 0, gc: 0, gd: 0, cards: 0 };
+  });
+
+  groupMatches.forEach(m => {
+    const h = stats[m.homeId];
+    const a = stats[m.awayId];
+    if (!h || !a) return;
+    const hs = Number(m.homeScore || 0);
+    const as = Number(m.awayScore || 0);
+    h.j++; a.j++;
+    h.gf += hs; h.gc += as; h.gd = h.gf - h.gc;
+    a.gf += as; a.gc += hs; a.gd = a.gf - a.gc;
+    if (hs > as) { h.pts += 3; h.wins++; a.losses++; }
+    else if (as > hs) { a.pts += 3; a.wins++; h.losses++; }
+    else { h.pts += 1; a.pts += 1; h.draws++; a.draws++; }
+    (m.cards || []).forEach(c => {
+      if (stats[c.teamId]) stats[c.teamId].cards += (c.type === 'red' ? 3 : 1);
+    });
+  });
+
+  const rows = Object.values(stats);
+  rows.sort((a, b) => {
+    if (a.team.eliminatedByWO && !b.team.eliminatedByWO) return 1;
+    if (!a.team.eliminatedByWO && b.team.eliminatedByWO) return -1;
+    for (const crit of state.settings.tiebreakers) {
+      if (crit.id === 'pts' && b.pts !== a.pts) return b.pts - a.pts;
+      if (crit.id === 'wins' && b.wins !== a.wins) return b.wins - a.wins;
+      if (crit.id === 'gd' && b.gd !== a.gd) return b.gd - a.gd;
+      if (crit.id === 'gf' && b.gf !== a.gf) return b.gf - a.gf;
+      if (crit.id === 'gc' && a.gc !== b.gc) return a.gc - b.gc;
+      if (crit.id === 'cards' && a.cards !== b.cards) return a.cards - b.cards;
+      if (crit.id === 'h2h') {
+        const direct = groupMatches.filter(m =>
+          (m.homeId === a.team.id && m.awayId === b.team.id) ||
+          (m.homeId === b.team.id && m.awayId === a.team.id)
+        );
+        if (direct.length) {
+          let ptsA = 0, ptsB = 0;
+          direct.forEach(m => {
+            const sA = m.homeId === a.team.id ? m.homeScore : m.awayScore;
+            const sB = m.homeId === b.team.id ? m.homeScore : m.awayScore;
+            if (sA > sB) ptsA += 3;
+            else if (sB > sA) ptsB += 3;
+            else { ptsA++; ptsB++; }
+          });
+          if (ptsB !== ptsA) return ptsB - ptsA;
+        }
+      }
+    }
+    return a.team.name.localeCompare(b.team.name);
+  });
+  return rows;
+}
+
+function getQualifiedTeamsForKnockout() {
+  const letters = [...new Set(state.teams.map(t => t.group))].sort();
+  const gCount = letters.length;
+  const totalTeams = state.teams.length;
+  const directIds = new Set();
+  const wildcardIds = new Set();
+
+  if (gCount <= 2) {
+    letters.forEach(g => {
+      const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
+      rows.slice(0, 2).forEach(r => directIds.add(r.team.id));
+    });
+  } else if (gCount === 3 || totalTeams <= 12) {
+    const secondsPool = [];
+    letters.forEach(g => {
+      const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
+      if (rows[0]) directIds.add(rows[0].team.id);
+      if (rows[1]) secondsPool.push(rows[1]);
+    });
+    secondsPool.sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.gd - a.gd || b.gf - a.gf);
+    if (secondsPool[0]) wildcardIds.add(secondsPool[0].team.id);
+  } else if (gCount === 4) {
+    letters.forEach(g => {
+      const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
+      rows.slice(0, 2).forEach(r => directIds.add(r.team.id));
+    });
+  } else {
+    const secondsPool = [];
+    letters.forEach(g => {
+      const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
+      if (rows[0]) directIds.add(rows[0].team.id);
+      if (rows[1]) secondsPool.push(rows[1]);
+    });
+    const needed = Math.max(0, 8 - directIds.size);
+    secondsPool.sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.gd - a.gd || b.gf - a.gf);
+    secondsPool.slice(0, needed).forEach(r => wildcardIds.add(r.team.id));
+  }
+  return { directIds, wildcardIds };
+}
+
+function renderStandings() {
+  const letters = [...new Set(state.teams.map(t => t.group))].sort();
+  const sizesTxt = letters.map(g => g + ':' + state.teams.filter(t => t.group === g).length).join(' | ');
+  const koTargetTxt = letters.length === 1 ? 'Final (2)' : (letters.length <= 3 || state.teams.length <= 12) ? 'Semifinal (4)' : 'Quartas (8)';
+  document.getElementById('formatSummaryBadge').textContent = `${state.teams.length} Eq. • ${letters.length} Gr. (${sizesTxt}) → ${koTargetTxt}`;
+  const container = document.getElementById('standingsContainer');
+  container.innerHTML = '';
+
+  const { directIds, wildcardIds } = getQualifiedTeamsForKnockout();
+
+  letters.forEach(g => {
+    const rows = computeGroupStandings(g);
+    let html = `<div style="margin-bottom:14px;">
+      <div style="font-weight:800;font-size:13px;color:var(--primary);margin-bottom:6px;">Grupo ${g} (${rows.length} equipes)</div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>#</th><th class="team-col">Equipe</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>%</th>
+        </tr></thead><tbody>`;
+    rows.forEach((r, idx) => {
+      const isWO = r.team.eliminatedByWO;
+      const isQual = !isWO && directIds.has(r.team.id);
+      const isBest2 = !isWO && wildcardIds.has(r.team.id);
+      const cls = isWO ? 'eliminated-wo' : isQual ? 'qualified' : isBest2 ? 'best-second' : '';
+      const apr = r.j > 0 ? Math.round((r.pts / (r.j * 3)) * 100) : 0;
+      const crestHtml = r.team.crest ? `<img src="${r.team.crest}" class="crest">` : `<span class="crest">${r.team.name.slice(0,2).toUpperCase()}</span>`;
+      html += `<tr class="${cls}">
+        <td><strong>${idx + 1}º</strong></td>
+        <td class="team-col"><div class="team-cell">${crestHtml}<span>${r.team.name}</span> ${isWO ? '<span class="badge badge-wo">ELIMINADA (W.O.)</span>' : ''}</div></td>
+        <td><strong>${r.pts}</strong></td><td>${r.j}</td><td>${r.wins}</td><td>${r.draws}</td><td>${r.losses}</td>
+        <td>${r.gf}</td><td>${r.gc}</td><td>${r.gd}</td><td>${apr}%</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div></div>`;
+    container.innerHTML += html;
+  });
+
+  document.getElementById('tiebreakersList').innerHTML = state.settings.tiebreakers.map((tb, idx) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #23344e;border-radius:8px;margin-bottom:4px;font-size:12px;">
+      <span><strong>${idx + 1}.</strong> ${tb.label}</span>
+      ${isAdmin ? `<div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(${idx}, -1)">↑</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="moveTiebreaker(${idx}, 1)">↓</button>
+      </div>` : ''}
+    </div>
+  `).join('');
+}
+
+function moveTiebreaker(idx, dir) {
+  const arr = state.settings.tiebreakers;
+  const target = idx + dir;
+  if (target < 0 || target >= arr.length) return;
+  [arr[idx], arr[target]] = [arr[target], arr[idx]];
+  saveState();
+  renderStandings();
+}
+
+/* MATCHES & W.O. (COM REVERSÃO COMPLETA) */
+function applyWOEliminationRule(eliminatedTeamId) {
+  const team = state.teams.find(t => t.id === eliminatedTeamId);
+  if (!team) return;
+  team.eliminatedByWO = true;
+  state.matches.forEach(m => {
+    if (m.homeId === eliminatedTeamId || m.awayId === eliminatedTeamId) {
+      const opponentId = m.homeId === eliminatedTeamId ? m.awayId : m.homeId;
+      m.played = true;
+      m.woWinnerId = opponentId;
+      m.goals = [];
+      m.cards = [];
+      if (m.homeId === opponentId) { m.homeScore = 3; m.awayScore = 0; }
+      else { m.homeScore = 0; m.awayScore = 3; }
+    }
+  });
+}
+
+function revertWOEliminationRule(teamId, currentMatchId) {
+  const team = state.teams.find(t => t.id === teamId);
+  if (!team || !team.eliminatedByWO) return;
+  team.eliminatedByWO = false;
+  state.matches.forEach(m => {
+    if (m.id === currentMatchId) return;
+    if ((m.homeId === teamId || m.awayId === teamId) && m.woWinnerId) {
+      const oppId = m.homeId === teamId ? m.awayId : m.homeId;
+      const opp = state.teams.find(t => t.id === oppId);
+      if (opp && opp.eliminatedByWO) {
+        // O adversário ainda está eliminado por W.O., mantém 3x0 para teamId
+        m.woWinnerId = teamId;
+        m.played = true;
+        if (m.homeId === teamId) { m.homeScore = 3; m.awayScore = 0; }
+        else { m.homeScore = 0; m.awayScore = 3; }
+      } else {
+        // Restaura os demais jogos automáticos para Agendado
+        m.woWinnerId = null;
+        m.played = false;
+        m.homeScore = null;
+        m.awayScore = null;
+      }
+    }
+  });
+}
+
+function getTeamById(id) {
+  return state.teams.find(t => t.id === id) || { id: '', name: 'A definir', crest: '', eliminatedByWO: false };
+}
+
+function getPlayerById(id) {
+  return state.players.find(p => p.id === id) || { id: '', name: 'Atleta' };
+}
+
+function renderMatches() {
+  const sortedMatches = [...state.matches].sort((a, b) => a.round - b.round || a.group.localeCompare(b.group));
+  const rounds = [...new Set(sortedMatches.map(m => m.round))].sort((a, b) => a - b);
+  const filter = document.getElementById('roundFilter');
+  const currentVal = filter.value || 'all';
+  filter.innerHTML = `<option value="all">Todas as Rodadas</option>` + rounds.map(r => `<option value="${r}">Rodada ${r}</option>`).join('');
+  filter.value = currentVal;
+
+  const list = currentVal === 'all' ? sortedMatches : sortedMatches.filter(m => String(m.round) === currentVal);
+  if (!list.length) {
+    document.getElementById('matchesContainer').innerHTML = '<p style="font-size:12px;color:var(--muted);">Nenhuma partida cadastrada.</p>';
+    return;
+  }
+
+  let htmlOut = '';
+  let lastRound = null;
+  list.forEach(m => {
+    if (m.round !== lastRound) {
+      lastRound = m.round;
+      htmlOut += `<div style="font-size:13px;font-weight:800;color:var(--primary);margin:${htmlOut ? '14px' : '2px'} 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;">📌 ${m.round}ª Rodada — Todos os Grupos</div>`;
+    }
+    htmlOut += renderMatchCardHTML(m, 'group');
+  });
+  document.getElementById('matchesContainer').innerHTML = htmlOut;
+}
+
+function renderMatchCardHTML(m, scope) {
+  const home = getTeamById(m.homeId);
+  const away = getTeamById(m.awayId);
+  const woWinner = m.woWinnerId ? getTeamById(m.woWinnerId) : null;
+  const homeGoals = (m.goals || []).filter(g => g.creditedTeamId === home.id);
+  const awayGoals = (m.goals || []).filter(g => g.creditedTeamId === away.id);
+  const homeCards = (m.cards || []).filter(c => c.teamId === home.id);
+  const awayCards = (m.cards || []).filter(c => c.teamId === away.id);
+
+  const fmtGoal = g => {
+    const p = getPlayerById(g.playerId);
+    if (g.ownGoal) return `<div class="own-goal-text">⚽ ${p.name} (Contra)</div>`;
+    return `<div>⚽ ${p.name}</div>`;
+  };
+
+  const fmtCard = c => {
+    const p = getPlayerById(c.playerId);
+    const icon = c.type === 'red' ? '🟥' : '🟨';
+    const label = c.type === 'red' ? 'Cartão Vermelho' : 'Cartão Amarelo';
+    return `<div style="color:${c.type === 'red' ? '#dc2626' : '#b45309'};font-weight:700;">${icon} ${p.name} <span style="font-size:10px;opacity:0.85;">(${label})</span></div>`;
+  };
+
+  const hasEvents = homeGoals.length || awayGoals.length || homeCards.length || awayCards.length;
+  const hasPenalties = scope === 'knockout' && m.played && Number(m.homeScore) === Number(m.awayScore) && m.homePen !== null && m.awayPen !== null && m.homePen !== '' && m.awayPen !== '';
+
+  return `<div class="match-card">
+    <div class="match-meta">
+      <span><strong>${scope === 'group' ? `Grupo ${m.group} • Rodada ${m.round}` : m.label}</strong> • 📍 ${m.venue || 'Local a definir'} ${m.date ? `• ${m.date}` : ''} ${m.time ? `às ${m.time}` : ''}</span>
+      <div>
+        ${woWinner ? `<span class="badge badge-wo">⚠️ W.O. — Vitória de ${woWinner.name}</span>` : (m.played ? '<span class="badge badge-done">Encerrado</span>' : '<span class="badge badge-pending">Agendado</span>')}
+        ${isAdmin ? `<button type="button" class="btn btn-primary btn-sm" onclick="openMatchModal('${m.id}', '${scope}')">Editar</button>` : ''}
+      </div>
+    </div>
+    <div class="match-score-row">
+      <div class="match-team"><span>${home.name} ${home.eliminatedByWO ? '<span class="badge badge-wo">W.O.</span>' : ''}</span></div>
+      <div class="score-box">
+        ${m.played ? `${m.homeScore} x ${m.awayScore}` : 'vs'}
+        ${hasPenalties ? `<span class="pen-subtext">Pên: ${m.homePen} x ${m.awayPen}</span>` : ''}
+      </div>
+      <div class="match-team away"><span>${away.name} ${away.eliminatedByWO ? '<span class="badge badge-wo">W.O.</span>' : ''}</span></div>
+    </div>
+    ${hasEvents ? `
+      <div class="match-events-split">
+        <div class="events-col">${homeGoals.map(fmtGoal).join('')}${homeCards.map(fmtCard).join('')}</div>
+        <div class="events-col away">${awayGoals.map(fmtGoal).join('')}${awayCards.map(fmtCard).join('')}</div>
+      </div>` : ''}
+  </div>`;
+}
+
+let activeEditMatch = null;
+let activeEditScope = 'group';
+
+function openMatchModal(matchId, scope) {
+  activeEditScope = scope;
+  const arr = scope === 'group' ? state.matches : state.knockout;
+  const original = arr.find(x => x.id === matchId);
+  if (!original) return;
+  activeEditMatch = JSON.parse(JSON.stringify(original));
+  if (!activeEditMatch.goals) activeEditMatch.goals = [];
+  if (!activeEditMatch.cards) activeEditMatch.cards = [];
+  if (activeEditMatch.homePen === undefined) activeEditMatch.homePen = null;
+  if (activeEditMatch.awayPen === undefined) activeEditMatch.awayPen = null;
+  renderMatchModalBody();
+  document.getElementById('matchModal').classList.add('open');
+}
+
+function renderMatchModalBody() {
+  const m = activeEditMatch;
+  const home = getTeamById(m.homeId);
+  const away = getTeamById(m.awayId);
+  const homePlayers = state.players.filter(p => p.teamId === home.id);
+  const awayPlayers = state.players.filter(p => p.teamId === away.id);
+
+  const venueOptions = state.venues.map(v => `<option value="${v}" ${m.venue === v ? 'selected' : ''}>${v}</option>`).join('');
+  const teamSelectOpts = state.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+
+  const renderEventsList = (teamId) => {
+    const teamGoals = m.goals.map((g, i) => ({ ...g, idx: i })).filter(g => g.teamId === teamId);
+    const teamCards = m.cards.map((c, i) => ({ ...c, idx: i })).filter(c => c.teamId === teamId);
+    let out = '';
+    teamGoals.forEach(g => {
+      const p = getPlayerById(g.playerId);
+      out += `<div class="event-pill">
+        <span class="${g.ownGoal ? 'own-goal-text' : ''}">⚽ ${p.name} ${g.ownGoal ? '(Contra)' : ''}</span>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchGoal(${g.idx})">✕</button>
+      </div>`;
+    });
+    teamCards.forEach(c => {
+      const p = getPlayerById(c.playerId);
+      out += `<div class="event-pill">
+        <span>${c.type === 'red' ? '🟥' : '🟨'} ${p.name}</span>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchCard(${c.idx})">✕</button>
+      </div>`;
+    });
+    return out || '<p style="font-size:11px;color:var(--muted);margin-top:4px;">Nenhum lançamento.</p>';
+  };
+
+  document.getElementById('matchModalBody').innerHTML = `
+    ${activeEditScope === 'knockout' ? `
+      <div class="grid-2">
+        <div class="form-group"><label>Mandante</label><select id="koHomeSel" onchange="activeEditMatch.homeId=this.value;renderMatchModalBody()"><option value="">-- Selecione --</option>${teamSelectOpts.replace(`value="${m.homeId}"`, `value="${m.homeId}" selected`)}</select></div>
+        <div class="form-group"><label>Visitante</label><select id="koAwaySel" onchange="activeEditMatch.awayId=this.value;renderMatchModalBody()"><option value="">-- Selecione --</option>${teamSelectOpts.replace(`value="${m.awayId}"`, `value="${m.awayId}" selected`)}</select></div>
+      </div>` : ''}
+
+    <div class="grid-3">
+      <div class="form-group"><label>Data</label><input type="date" id="mDateInp" value="${m.date || ''}"></div>
+      <div class="form-group"><label>Horário</label><input type="time" id="mTimeInp" value="${m.time || ''}"></div>
+      <div class="form-group"><label>Local / Mando</label><select id="mVenueSel">${venueOptions}</select></div>
+    </div>
+
+    <div class="form-group" style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);padding:8px;border-radius:8px;">
+      <label style="color:#fca5a5;">⚠️ Resultado por W.O. (Elimina o perdedor e atualiza todos os jogos para 3x0)</label>
+      <select id="mWoSel" onchange="handleMatchWOChange(this.value)">
+        <option value="" ${!m.woWinnerId ? 'selected' : ''}>Partida Normal (Sem W.O.)</option>
+        <option value="${home.id}" ${m.woWinnerId === home.id ? 'selected' : ''}>W.O. — Vitória de ${home.name} (3 x 0)</option>
+        <option value="${away.id}" ${m.woWinnerId === away.id ? 'selected' : ''}>W.O. — Vitória de ${away.name} (0 x 3)</option>
+      </select>
+    </div>
+
+    <div class="grid-3" style="align-items:end;background:#19283e;padding:8px;border-radius:8px;">
+      <div class="form-group" style="margin:0;"><label>${home.name}</label><input type="number" id="mHomeScoreInp" min="0" value="${m.homeScore ?? 0}"></div>
+      <div class="form-group" style="margin:0;"><label>${away.name}</label><input type="number" id="mAwayScoreInp" min="0" value="${m.awayScore ?? 0}"></div>
+      <div class="form-group" style="margin:0;"><label>Status</label>
+        <select id="mPlayedSel">
+          <option value="0" ${!m.played ? 'selected' : ''}>Agendado</option>
+          <option value="1" ${m.played ? 'selected' : ''}>Encerrado</option>
+        </select>
+      </div>
+    </div>
+
+    ${activeEditScope === 'knockout' ? `
+      <div class="form-group" style="margin-top:8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.4);padding:8px;border-radius:8px;">
+        <label style="color:#fbbf24;">⚽ Disputa de Pênaltis (Preencher em caso de empate no tempo normal)</label>
+        <div class="grid-2">
+          <div>
+            <label>Pênaltis — ${home.name}</label>
+            <input type="number" id="mHomePenInp" min="0" placeholder="Ex: 4" value="${m.homePen ?? ''}">
+          </div>
+          <div>
+            <label>Pênaltis — ${away.name}</label>
+            <input type="number" id="mAwayPenInp" min="0" placeholder="Ex: 3" value="${m.awayPen ?? ''}">
+          </div>
+        </div>
+      </div>` : ''}
+
+    <div class="split-sheet">
+      <div class="sheet-panel">
+        <strong style="font-size:12px;">🏠 ${home.name}</strong>
+        <div class="form-group" style="margin-top:6px;">
+          <select id="goalPlayerHome">${homePlayers.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+          <label style="margin:0;display:flex;align-items:center;gap:4px;color:#f87171;cursor:pointer;">
+            <input type="checkbox" id="ownGoalHome" style="width:auto;"> Gol Contra
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addMatchGoal('${home.id}', '${away.id}', 'goalPlayerHome', 'ownGoalHome')">+ Gol</button>
+        </div>
+        <div style="display:flex;gap:4px;margin-bottom:6px;">
+          <select id="cardTypeHome" style="width:105px;"><option value="yellow">🟨 Amarelo</option><option value="red">🟥 Vermelho</option></select>
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addMatchCard('${home.id}', 'goalPlayerHome', 'cardTypeHome')">+ Cartão</button>
+        </div>
+        ${renderEventsList(home.id)}
+      </div>
+
+      <div class="sheet-panel">
+        <strong style="font-size:12px;">✈️ ${away.name}</strong>
+        <div class="form-group" style="margin-top:6px;">
+          <select id="goalPlayerAway">${awayPlayers.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+          <label style="margin:0;display:flex;align-items:center;gap:4px;color:#f87171;cursor:pointer;">
+            <input type="checkbox" id="ownGoalAway" style="width:auto;"> Gol Contra
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addMatchGoal('${away.id}', '${home.id}', 'goalPlayerAway', 'ownGoalAway')">+ Gol</button>
+        </div>
+        <div style="display:flex;gap:4px;margin-bottom:6px;">
+          <select id="cardTypeAway" style="width:105px;"><option value="yellow">🟨 Amarelo</option><option value="red">🟥 Vermelho</option></select>
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addMatchCard('${away.id}', 'goalPlayerAway', 'cardTypeAway')">+ Cartão</button>
+        </div>
+        ${renderEventsList(away.id)}
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveMatchModal()">💾 Salvar Súmula</button>
+  `;
+}
+
+function handleMatchWOChange(winnerId) {
+  const m = activeEditMatch;
+  if (!winnerId) {
+    m.woWinnerId = null;
+    m.homeScore = 0;
+    m.awayScore = 0;
+    m.played = false;
+  } else {
+    m.woWinnerId = winnerId;
+    m.played = true;
+    m.goals = [];
+    m.cards = [];
+    if (winnerId === m.homeId) { m.homeScore = 3; m.awayScore = 0; }
+    else { m.homeScore = 0; m.awayScore = 3; }
+  }
+  renderMatchModalBody();
+}
+
+function recalculateScoreFromGoals() {
+  const m = activeEditMatch;
+  let h = 0, a = 0;
+  m.goals.forEach(g => {
+    if (g.creditedTeamId === m.homeId) h++;
+    else if (g.creditedTeamId === m.awayId) a++;
+  });
+  m.homeScore = h;
+  m.awayScore = a;
+  m.played = true;
+}
+
+function addMatchGoal(teamId, oppTeamId, selectId, ownCheckId) {
+  const playerId = document.getElementById(selectId).value;
+  if (!playerId) return alert('Cadastre um atleta nesta equipe primeiro na aba Atletas.');
+  const ownGoal = document.getElementById(ownCheckId).checked;
+  const creditedTeamId = ownGoal ? oppTeamId : teamId;
+  activeEditMatch.goals.push({ teamId, creditedTeamId, playerId, ownGoal });
+  activeEditMatch.woWinnerId = null;
+  recalculateScoreFromGoals();
+  renderMatchModalBody();
+}
+
+function removeMatchGoal(idx) {
+  activeEditMatch.goals.splice(idx, 1);
+  recalculateScoreFromGoals();
+  renderMatchModalBody();
+}
+
+function addMatchCard(teamId, selectId, typeSelectId) {
+  const playerId = document.getElementById(selectId).value;
+  if (!playerId) return alert('Cadastre um atleta nesta equipe primeiro na aba Atletas.');
+  const type = document.getElementById(typeSelectId).value;
+  activeEditMatch.cards.push({ teamId, playerId, type });
+  renderMatchModalBody();
+}
+
+function removeMatchCard(idx) {
+  activeEditMatch.cards.splice(idx, 1);
+  renderMatchModalBody();
+}
+
+function getKnockoutMatchWinnerId(m) {
+  if (!m || !m.played) return null;
+  if (m.woWinnerId) return m.woWinnerId;
+  const hs = Number(m.homeScore ?? 0);
+  const as = Number(m.awayScore ?? 0);
+  if (hs > as) return m.homeId;
+  if (as > hs) return m.awayId;
+  const hp = (m.homePen !== null && m.homePen !== '') ? Number(m.homePen) : null;
+  const ap = (m.awayPen !== null && m.awayPen !== '') ? Number(m.awayPen) : null;
+  if (hp !== null && ap !== null && hp !== ap) {
+    return hp > ap ? m.homeId : m.awayId;
+  }
+  return null;
+}
+
+function advanceKnockoutWinners() {
+  const byId = id => state.knockout.find(k => k.id === id);
+  const q1 = byId('ko_qf1'), q2 = byId('ko_qf2'), q3 = byId('ko_qf3'), q4 = byId('ko_qf4');
+  const sf1 = byId('ko_sf1'), sf2 = byId('ko_sf2'), f1 = byId('ko_f1');
+  if (q1 && q3 && sf1) {
+    const w1 = getKnockoutMatchWinnerId(q1);
+    const w3 = getKnockoutMatchWinnerId(q3);
+    if (w1) sf1.homeId = w1;
+    if (w3) sf1.awayId = w3;
+  }
+  if (q2 && q4 && sf2) {
+    const w2 = getKnockoutMatchWinnerId(q2);
+    const w4 = getKnockoutMatchWinnerId(q4);
+    if (w2) sf2.homeId = w2;
+    if (w4) sf2.awayId = w4;
+  }
+  if (sf1 && sf2 && f1) {
+    const wSf1 = getKnockoutMatchWinnerId(sf1);
+    const wSf2 = getKnockoutMatchWinnerId(sf2);
+    if (wSf1) f1.homeId = wSf1;
+    if (wSf2) f1.awayId = wSf2;
+  }
+}
+
+function saveMatchModal() {
+  activeEditMatch.date = document.getElementById('mDateInp').value;
+  activeEditMatch.time = document.getElementById('mTimeInp').value;
+  activeEditMatch.venue = document.getElementById('mVenueSel').value;
+  activeEditMatch.homeScore = parseInt(document.getElementById('mHomeScoreInp').value || '0', 10);
+  activeEditMatch.awayScore = parseInt(document.getElementById('mAwayScoreInp').value || '0', 10);
+  activeEditMatch.played = document.getElementById('mPlayedSel').value === '1';
+
+  if (activeEditScope === 'knockout') {
+    const hpRaw = document.getElementById('mHomePenInp')?.value;
+    const apRaw = document.getElementById('mAwayPenInp')?.value;
+    activeEditMatch.homePen = (hpRaw !== undefined && hpRaw !== '') ? parseInt(hpRaw, 10) : null;
+    activeEditMatch.awayPen = (apRaw !== undefined && apRaw !== '') ? parseInt(apRaw, 10) : null;
+  }
+
+  const arr = activeEditScope === 'group' ? state.matches : state.knockout;
+  const idx = arr.findIndex(x => x.id === activeEditMatch.id);
+  const prevMatch = idx !== -1 ? arr[idx] : null;
+  const prevWoWinner = prevMatch ? prevMatch.woWinnerId : null;
+
+  if (idx !== -1) arr[idx] = activeEditMatch;
+
+  if (activeEditMatch.woWinnerId) {
+    const loserId = activeEditMatch.woWinnerId === activeEditMatch.homeId ? activeEditMatch.awayId : activeEditMatch.homeId;
+    applyWOEliminationRule(loserId);
+  } else {
+    // Se antes havia W.O. neste jogo e o administrador tirou o W.O., reverte a eliminação da equipe
+    if (prevWoWinner) {
+      const prevLoserId = prevWoWinner === activeEditMatch.homeId ? activeEditMatch.awayId : activeEditMatch.homeId;
+      revertWOEliminationRule(prevLoserId, activeEditMatch.id);
+    }
+    revertWOEliminationRule(activeEditMatch.homeId, activeEditMatch.id);
+    revertWOEliminationRule(activeEditMatch.awayId, activeEditMatch.id);
+  }
+
+  if (activeEditScope === 'knockout') {
+    advanceKnockoutWinners();
+  }
+
+  saveState();
+  closeModal('matchModal');
+  renderAll();
+  showToast('Súmula salva!');
+}
+
+/* KNOCKOUT */
+function renderKnockout() {
+  document.getElementById('knockoutContainer').innerHTML = state.knockout.map(m => renderMatchCardHTML(m, 'knockout')).join('');
+}
+
+function syncKnockoutFromGroups() {
+  const letters = [...new Set(state.teams.map(t => t.group))].sort();
+  if (letters.length === 1 && state.knockout.length >= 1) {
+    const gA = computeGroupStandings(letters[0]).filter(r => !r.team.eliminatedByWO);
+    state.knockout[0].homeId = gA[0]?.team.id || null;
+    state.knockout[0].awayId = gA[1]?.team.id || null;
+  } else if (letters.length === 2 && state.knockout.length >= 2) {
+    const gA = computeGroupStandings('A').filter(r => !r.team.eliminatedByWO);
+    const gB = computeGroupStandings('B').filter(r => !r.team.eliminatedByWO);
+    state.knockout[0].homeId = gA[0]?.team.id || null;
+    state.knockout[0].awayId = gB[1]?.team.id || null;
+    state.knockout[1].homeId = gB[0]?.team.id || null;
+    state.knockout[1].awayId = gA[1]?.team.id || null;
+  } else if (letters.length === 3 && state.knockout.length >= 2) {
+    const firsts = [];
+    const seconds = [];
+    letters.forEach(g => {
+      const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
+      if (rows[0]) firsts.push(rows[0]);
+      if (rows[1]) seconds.push(rows[1]);
+    });
+    const sortByCampaign = (a, b) => b.pts - a.pts || b.wins - a.wins || b.gd - a.gd || b.gf - a.gf;
+    firsts.sort(sortByCampaign);
+    seconds.sort(sortByCampaign);
+    state.knockout[0].homeId = firsts[0]?.team.id || null;
+    state.knockout[0].awayId = seconds[0]?.team.id || null;
+    state.knockout[1].homeId = firsts[1]?.team.id || null;
+    state.knockout[1].awayId = firsts[2]?.team.id || null;
+  } else if (state.teams.length <= 13 && letters.length === 4 && state.knockout.length >= 2) {
+    const gA = computeGroupStandings('A').filter(r => !r.team.eliminatedByWO);
+    const gB = computeGroupStandings('B').filter(r => !r.team.eliminatedByWO);
+    const gC = computeGroupStandings('C').filter(r => !r.team.eliminatedByWO);
+    const gD = computeGroupStandings('D').filter(r => !r.team.eliminatedByWO);
+    state.knockout[0].homeId = gA[0]?.team.id || null;
+    state.knockout[0].awayId = gB[0]?.team.id || null;
+    state.knockout[1].homeId = gC[0]?.team.id || null;
+    state.knockout[1].awayId = gD[0]?.team.id || null;
+  } else if (state.teams.length > 13 && letters.length >= 4 && state.knockout.length >= 4) {
+    const { directIds, wildcardIds } = getQualifiedTeamsForKnockout();
+    const firsts = [];
+    const others = [];
+    letters.forEach(g => {
+      const rows = computeGroupStandings(g).filter(r => !r.team.eliminatedByWO);
+      rows.forEach((r, idx) => {
+        if (idx === 0 && directIds.has(r.team.id)) firsts.push(r);
+        else if (directIds.has(r.team.id) || wildcardIds.has(r.team.id)) others.push(r);
+      });
+    });
+    const sortByCampaign = (a, b) => b.pts - a.pts || b.wins - a.wins || b.gd - a.gd || b.gf - a.gf;
+    firsts.sort(sortByCampaign);
+    others.sort(sortByCampaign);
+    const seeded8 = [...firsts, ...others].slice(0, 8);
+    const pairs = [[0, 7], [1, 6], [2, 5], [3, 4]];
+    pairs.forEach(([hIdx, aIdx], qIdx) => {
+      state.knockout[qIdx].homeId = seeded8[hIdx]?.team.id || null;
+      state.knockout[qIdx].awayId = seeded8[aIdx]?.team.id || null;
+    });
+  }
+  saveState();
+  renderKnockout();
+  showToast('Classificados atualizados no Mata-Mata!');
+}
+
+/* HIGHLIGHTS */
+function renderHighlights() {
+  const scorerMap = {};
+  const allMatches = [...state.matches, ...state.knockout];
+  allMatches.forEach(m => {
+    (m.goals || []).forEach(g => {
+      if (!g.ownGoal) scorerMap[g.playerId] = (scorerMap[g.playerId] || 0) + 1;
+    });
+  });
+
+  const scorers = Object.entries(scorerMap).map(([pid, goals]) => {
+    const p = getPlayerById(pid);
+    const t = getTeamById(p.teamId);
+    return { name: p.name, team: t.name, goals };
+  }).sort((a, b) => b.goals - a.goals);
+
+  document.getElementById('scorersContainer').innerHTML = scorers.length ? `<table>
+    <thead><tr><th>#</th><th class="team-col">Atleta</th><th class="team-col">Equipe</th><th>Gols</th></tr></thead>
+    <tbody>${scorers.map((s, i) => `<tr><td>${i + 1}º</td><td class="team-col"><strong>${s.name}</strong></td><td class="team-col">${s.team}</td><td><strong>${s.goals}</strong></td></tr>`).join('')}</tbody>
+  </table>` : '<p style="font-size:12px;color:var(--muted);">Nenhum gol registrado ainda.</p>';
+
+  const defList = state.teams.filter(t => !t.eliminatedByWO).map(t => {
+    let j = 0, gc = 0;
+    allMatches.filter(m => m.played && (m.homeId === t.id || m.awayId === t.id)).forEach(m => {
+      j++;
+      gc += m.homeId === t.id ? Number(m.awayScore || 0) : Number(m.homeScore || 0);
+    });
+    return { team: t.name, j, gc };
+  }).sort((a, b) => a.gc - b.gc || b.j - a.j);
+
+  document.getElementById('defenseContainer').innerHTML = `<table>
+    <thead><tr><th>#</th><th class="team-col">Equipe</th><th>Jogos</th><th>Gols Sofridos (GC)</th></tr></thead>
+    <tbody>${defList.map((d, i) => `<tr><td>${i + 1}º</td><td class="team-col"><strong>${d.team}</strong></td><td>${d.j}</td><td><strong>${d.gc}</strong></td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+/* PLAYERS & SUSPENSIONS */
+function getPlayerDiscipline(player) {
+  const groupMatches = state.matches
+    .filter(m => m.homeId === player.teamId || m.awayId === player.teamId)
+    .sort((a, b) => a.round - b.round)
+    .map(m => ({ ...m, _scope: 'group', _stageLabel: 'Rodada ' + m.round }));
+
+  const koMatches = state.knockout
+    .filter(k => k.homeId === player.teamId || k.awayId === player.teamId)
+    .map(k => ({ ...k, _scope: 'knockout', _stageLabel: k.phase || k.label || 'Mata-Mata' }));
+
+  const allTeamMatches = [...groupMatches, ...koMatches];
+  const firstKoPhase = (state.knockout && state.knockout.length > 0)
+    ? (state.knockout[0].phase || state.knockout[0].label)
+    : 'Mata-Mata';
+
+  const phaseOrder = ['Quartas de Final', 'Semifinal', 'Final'];
+  let yellows = 0;
+  let reds = 0;
+  let suspensionAlert = '';
+  const limit = state.settings.yellowLimit || 3;
+
+  allTeamMatches.forEach((m, idx) => {
+    if (!m.played) return;
+    let matchRed = false;
+    let addedYellow = 0;
+    (m.cards || []).filter(c => c.playerId === player.id).forEach(c => {
+      if (c.type === 'yellow') { yellows++; addedYellow++; }
+      if (c.type === 'red') { reds++; matchRed = true; }
+    });
+
+    const hitYellowLimit = addedYellow > 0 && (yellows % limit === 0);
+    if (matchRed || hitYellowLimit) {
+      const nextMatch = allTeamMatches[idx + 1];
+      if (nextMatch) {
+        const opp = getTeamById(nextMatch.homeId === player.teamId ? nextMatch.awayId : nextMatch.homeId);
+        const oppTxt = opp && opp.id ? ` (vs ${opp.name})` : '';
+        suspensionAlert = `Suspenso em: ${nextMatch._stageLabel}${oppTxt}`;
+      } else if (m._scope === 'group') {
+        suspensionAlert = `Suspenso em: ${firstKoPhase}`;
+      } else {
+        const curPhaseIdx = phaseOrder.indexOf(m.phase);
+        if (curPhaseIdx !== -1 && curPhaseIdx + 1 < phaseOrder.length) {
+          suspensionAlert = `Suspenso em: ${phaseOrder[curPhaseIdx + 1]}`;
+        } else {
+          suspensionAlert = `Suspenso no próximo jogo oficial`;
+        }
+      }
+    }
+  });
+  return { yellows, reds, suspensionAlert };
+}
+
+function addPlayer() {
+  const teamSel = document.getElementById('newPlayerTeam');
+  const nameInp = document.getElementById('newPlayerName');
+  const teamId = teamSel ? teamSel.value : '';
+  const name = nameInp ? nameInp.value.trim() : '';
+  if (!teamId) return alert('Selecione uma equipe.');
+  if (!name) return alert('Digite o nome do atleta.');
+  state.players.push({ id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000), teamId, name });
+  nameInp.value = '';
+  saveState();
+  renderPlayers();
+  showToast('Atleta "' + name + '" cadastrado!');
+}
+
+function removePlayer(id) {
+  state.players = state.players.filter(p => p.id !== id);
+  saveState();
+  renderPlayers();
+  showToast('Atleta removido.');
+}
+
+function renderPlayers() {
+  const teamOpts = state.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  const newSel = document.getElementById('newPlayerTeam');
+  const prevNewVal = newSel.value;
+  newSel.innerHTML = teamOpts;
+  if (prevNewVal && state.teams.some(t => t.id === prevNewVal)) newSel.value = prevNewVal;
+
+  const filter = document.getElementById('playerTeamFilter');
+  const cur = filter.value || 'all';
+  filter.innerHTML = `<option value="all">Todas as Equipes (${state.players.length})</option>` + teamOpts;
+  filter.value = cur;
+
+  const list = cur === 'all' ? state.players : state.players.filter(p => p.teamId === cur);
+  document.getElementById('playersContainer').innerHTML = list.map(p => {
+    const t = getTeamById(p.teamId);
+    const disc = getPlayerDiscipline(p);
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #23344e;gap:8px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">${p.name} <span style="font-size:11px;color:var(--muted);">(${t.name})</span></div>
+        <div style="font-size:11px;margin-top:2px;">
+          🟨 ${disc.yellows} Amarelo(s) • 🟥 ${disc.reds} Vermelho(s) (limite: ${state.settings.yellowLimit})
+          ${disc.suspensionAlert ? `<div style="margin-top:3px;"><span class="badge badge-susp">🚫 ${disc.suspensionAlert}</span></div>` : ''}
+        </div>
+      </div>
+      ${isAdmin ? `<button type="button" class="btn btn-danger btn-sm" onclick="removePlayer('${p.id}')">Excluir</button>` : ''}
+    </div>`;
+  }).join('') || '<p style="font-size:12px;color:var(--muted);">Nenhum atleta cadastrado.</p>';
+}
+
+/* GESTÃO / ADMIN SETTINGS */
+function renderGestao() {
+  document.getElementById('cfgChampName').value = state.settings.champName;
+  document.getElementById('cfgSubName').value = state.settings.subName;
+  document.getElementById('adminEmailInput').value = state.settings.adminEmail || '';
+  document.getElementById('cfgYellowLimit').value = String(state.settings.yellowLimit || 3);
+
+  const countSel = document.getElementById('cfgTeamCount');
+  if (countSel) countSel.value = String(state.teams.length);
+
+  document.getElementById('venuesList').innerHTML = state.venues.map((v, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #23344e;border-radius:8px;margin-bottom:5px;font-size:13px;background:#19283e;">
+      <span>📍 <strong>${v}</strong></span>
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeVenue(${i})">Remover</button>
+    </div>
+  `).join('');
+
+  const letters = getGroupDistribution(state.teams.length);
+  document.getElementById('teamsAdminList').innerHTML = state.teams.map((t, idx) => {
+    const vOpts = state.venues.map(v => `<option value="${v}" ${t.homeVenue === v ? 'selected' : ''}>🏟️ ${v}</option>`).join('');
+    const gOpts = letters.map(l => `<option value="${l}" ${t.group === l ? 'selected' : ''}>Grupo ${l}</option>`).join('');
+    const crestPreview = t.crest
+      ? `<img src="${t.crest}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;">`
+      : `<div style="width:38px;height:38px;border-radius:50%;background:#23344e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#34d399;">${(t.name || 'EQ').slice(0,2).toUpperCase()}</div>`;
+    return `<div style="padding:12px;border:1.5px solid #2b4060;border-radius:10px;margin-bottom:10px;background:#19283e;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${crestPreview}
+          <span style="font-size:12px;font-weight:800;color:var(--primary);">EQUIPE #${idx + 1}</span>
+        </div>
+        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
+          📷 Escudo
+          <input type="file" accept="image/*" style="display:none;" onchange="inlineUploadCrest(event, '${t.id}')">
+        </label>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Nome da Equipe</label>
+        <input type="text" id="tname_${t.id}" value="${t.name}" placeholder="Digite o nome da equipe">
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label>Grupo</label>
+          <select id="tgroup_${t.id}">${gOpts}</select>
+        </div>
+        <div>
+          <label>Mando de Campo</label>
+          <select id="tvenue_${t.id}">${vOpts}</select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveSingleTeam('${t.id}')">💾 Salvar Equipe #${idx + 1}</button>
+    </div>`;
+  }).join('');
+}
+
+function saveSingleTeam(teamId) {
+  const t = getTeamById(teamId);
+  if (!t || !t.id) return;
+  const nameEl = document.getElementById('tname_' + teamId);
+  const groupEl = document.getElementById('tgroup_' + teamId);
+  const venueEl = document.getElementById('tvenue_' + teamId);
+  if (nameEl && nameEl.value.trim()) t.name = nameEl.value.trim();
+  if (groupEl) t.group = groupEl.value;
+  if (venueEl) {
+    t.homeVenue = venueEl.value;
+    state.matches.forEach(m => { if (m.homeId === t.id) m.venue = t.homeVenue; });
+  }
+  saveState();
+  renderAll();
+  showToast('Equipe "' + t.name + '" salva!');
+}
+
+function saveAllTeamsAndGenerate() {
+  state.teams.forEach(t => {
+    const nameEl = document.getElementById('tname_' + t.id);
+    const groupEl = document.getElementById('tgroup_' + t.id);
+    const venueEl = document.getElementById('tvenue_' + t.id);
+    if (nameEl && nameEl.value.trim()) t.name = nameEl.value.trim();
+    if (groupEl) t.group = groupEl.value;
+    if (venueEl) t.homeVenue = venueEl.value;
+  });
+  state.matches = buildGroupMatches(state.teams, state.venues);
+  state.knockout = buildKnockoutBracket(state.teams, state.venues);
+  saveState();
+  renderAll();
+  switchTab('tabela');
+  showToast('Equipes salvas e tabela gerada!');
+}
+
+function applyYellowLimit() {
+  const sel = document.getElementById('cfgYellowLimit');
+  state.settings.yellowLimit = parseInt(sel.value, 10) || 3;
+  saveState();
+  renderAll();
+  showToast('Regra de ' + state.settings.yellowLimit + ' cartões aplicada!');
+}
+
+function stepTeamCount(delta) {
+  const sel = document.getElementById('cfgTeamCount');
+  const cur = parseInt(sel.value, 10) || state.teams.length;
+  const next = Math.min(32, Math.max(4, cur + delta));
+  sel.value = String(next);
+  applySelectedTeamCount();
+}
+
+function applySelectedTeamCount() {
+  const sel = document.getElementById('cfgTeamCount');
+  const count = parseInt(sel.value, 10);
+  if (isNaN(count) || count < 4 || count > 32) return;
+  const sizes = getGroupSizesForCount(count);
+  const groupAssignments = [];
+  sizes.forEach(s => { for (let k = 0; k < s.size; k++) groupAssignments.push(s.letter); });
+  const oldMatchesMap = {};
+  state.matches.forEach(m => {
+    oldMatchesMap[m.homeId + '__' + m.awayId] = m;
+  });
+  const newTeams = [];
+  for (let i = 0; i < count; i++) {
+    const existing = state.teams[i];
+    const group = groupAssignments[i];
+    if (existing) {
+      existing.group = group;
+      newTeams.push(existing);
+    } else {
+      const newId = 't' + (i + 1) + '_' + Math.floor(Math.random() * 100000);
+      newTeams.push({
+        id: newId,
+        name: 'Equipe ' + (i + 1),
+        group,
+        homeVenue: state.venues[i % state.venues.length] || 'Estádio Municipal',
+        crest: '',
+        eliminatedByWO: false
+      });
+      state.players.push({ id: 'p_' + newId + '_1', teamId: newId, name: 'Atleta 1 - Equipe ' + (i + 1) });
+    }
+  }
+  state.teams = newTeams;
+  state.settings.teamCount = count;
+  const freshMatches = buildGroupMatches(state.teams, state.venues);
+  state.matches = freshMatches.map(fm => {
+    const prev = oldMatchesMap[fm.homeId + '__' + fm.awayId];
+    if (prev && prev.group === fm.group) {
+      return {
+        ...fm,
+        homeScore: prev.homeScore,
+        awayScore: prev.awayScore,
+        played: prev.played,
+        woWinnerId: prev.woWinnerId,
+        date: prev.date || fm.date,
+        time: prev.time || fm.time,
+        venue: prev.venue || fm.venue,
+        goals: prev.goals || [],
+        cards: prev.cards || []
+      };
+    }
+    return fm;
+  });
+  if (!Array.isArray(state.knockout) || state.knockout.length === 0) {
+    state.knockout = buildKnockoutBracket(state.teams, state.venues);
+  }
+  saveState();
+  renderAll();
+  showToast(count + ' equipes aplicadas preservando seus dados!');
+}
+
+function addVenue() {
+  const inp = document.getElementById('newVenueInput');
+  const val = inp.value.trim();
+  if (!val) return alert('Digite o nome do estádio ou campo.');
+  state.venues.push(val);
+  inp.value = '';
+  saveState();
+  renderGestao();
+  showToast('Local "' + val + '" adicionado!');
+}
+
+function removeVenue(idx) {
+  if (state.venues.length <= 1) return alert('Mantenha pelo menos 1 local cadastrado.');
+  state.venues.splice(idx, 1);
+  saveState();
+  renderGestao();
+  showToast('Local removido.');
+}
+
+function inlineUploadCrest(ev, teamId) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const t = getTeamById(teamId);
+    if (t && t.id) {
+      t.crest = e.target.result;
+      saveState();
+      renderAll();
+      showToast('Escudo atualizado!');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveIdentity() {
+  state.settings.champName = document.getElementById('cfgChampName').value.trim() || DEFAULT_CHAMP_NAME;
+  state.settings.subName = document.getElementById('cfgSubName').value.trim() || DEFAULT_SUB_NAME;
+  saveState();
+  applyLogosAndHeader();
+  showToast('Cabeçalho atualizado!');
+}
+
+function uploadLogo(ev, key) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.settings.logos[key] = e.target.result;
+    saveState();
+    applyLogosAndHeader();
+    showToast('Logo atualizado!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyLogosAndHeader() {
+  document.getElementById('hdrChampName').textContent = state.settings.champName;
+  document.getElementById('hdrSubName').textContent = state.settings.subName;
+  document.title = state.settings.champName;
+  const map = { champ: ['logoChampBox', '🏆'], city: ['logoCityBox', '🏛️'], sport: ['logoSportBox', '⚽'] };
+  Object.entries(map).forEach(([k, [elId, fallback]]) => {
+    const box = document.getElementById(elId);
+    const src = state.settings.logos[k];
+    box.innerHTML = src ? `<img src="${src}">` : fallback;
+  });
+}
+
+function shuffleGroups() {
+  const sizes = getGroupSizesForCount(state.teams.length);
+  const groupAssignments = [];
+  sizes.forEach(s => { for (let k = 0; k < s.size; k++) groupAssignments.push(s.letter); });
+  const shuffled = [...state.teams].sort(() => Math.random() - 0.5);
+  shuffled.forEach((t, i) => { t.group = groupAssignments[i]; });
+  state.teams = shuffled;
+  state.matches = buildGroupMatches(state.teams, state.venues);
+  saveState();
+  renderAll();
+  showToast('Grupos sorteados!');
+}
+
+function regenerateSchedule() {
+  state.matches = buildGroupMatches(state.teams, state.venues);
+  saveState();
+  renderAll();
+  showToast('Tabela de jogos gerada!');
+}
+
+/* 2FA & RESET */
+function saveAdminEmail() {
+  const email = document.getElementById('adminEmailInput').value.trim();
+  if (!email || !email.includes('@')) return alert('Informe um e-mail válido.');
+  state.settings.adminEmail = email;
+  saveState();
+  showToast('E-mail cadastrado!');
+}
+
+function request2FACode() {
+  const email = state.settings.adminEmail;
+  if (!email || !email.includes('@')) return alert('Cadastre e salve o e-mail primeiro.');
+  pending2FACode = String(Math.floor(100000 + Math.random() * 900000));
+  pending2FAExpires = Date.now() + 5 * 60 * 1000;
+  const box = document.getElementById('twoFaAlertBox');
+  box.style.display = 'block';
+  box.innerHTML = `✉️ Código enviado para <strong>${email}</strong>: <strong style="font-size:15px;">${pending2FACode}</strong>`;
+}
+
+function confirmPasswordChange() {
+  const code = document.getElementById('twoFaCodeInput').value.trim();
+  const p1 = document.getElementById('newAdminPass1').value.trim();
+  const p2 = document.getElementById('newAdminPass2').value.trim();
+  if (!pending2FACode || Date.now() > pending2FAExpires) return alert('Solicite o código primeiro.');
+  if (code !== pending2FACode) return alert('Código inválido.');
+  if (p1.length < 4) return alert('Mínimo 4 dígitos.');
+  if (p1 !== p2) return alert('As senhas não conferem.');
+  state.settings.adminPass = p1;
+  pending2FACode = null;
+  document.getElementById('twoFaCodeInput').value = '';
+  document.getElementById('newAdminPass1').value = '';
+  document.getElementById('newAdminPass2').value = '';
+  document.getElementById('twoFaAlertBox').style.display = 'none';
+  saveState();
+  showToast('Senha alterada com sucesso!');
+}
+
+function openResetModal() {
+  const inp = document.getElementById('resetPassInput');
+  inp.value = '';
+  inp.type = 'password';
+  document.getElementById('resetModal').classList.add('open');
+}
+
+function executeResetAll() {
+  const pass = document.getElementById('resetPassInput').value.trim();
+  if (pass !== String(state.settings.adminPass || '1234').trim()) return alert('Senha incorreta.');
+  state.teams.forEach(t => { t.eliminatedByWO = false; });
+  state.matches.forEach(m => { m.homeScore = null; m.awayScore = null; m.played = false; m.woWinnerId = null; m.goals = []; m.cards = []; });
+  state.knockout.forEach(k => { k.homeScore = null; k.awayScore = null; k.homePen = null; k.awayPen = null; k.played = false; k.woWinnerId = null; k.goals = []; k.cards = []; });
+  saveState();
+  closeModal('resetModal');
+  renderAll();
+  showToast('Resultados zerados!');
+}
+
+function renderAll() {
+  applyLogosAndHeader();
+  renderStandings();
+  renderMatches();
+  renderKnockout();
+  renderHighlights();
+  renderPlayers();
+  if (isAdmin) renderGestao();
+}
+
+if (state.teams.length <= 12 && state.knockout.some(k => k.phase === 'Quartas de Final')) {
+  state.knockout = buildKnockoutBracket(state.teams, state.venues);
+  saveState();
+}
+updateAdminUI();
+</script>
+</body></html>
