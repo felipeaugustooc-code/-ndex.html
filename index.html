@@ -1489,8 +1489,8 @@
     <div class="form-group">
       <label>Senha do Administrador</label>
       <div class="pass-wrap">
-        <input type="text" id="adminLoginPass" placeholder="Digite a senha">
-        <button type="button" class="toggle-pass-btn" id="toggleLoginPassBtn" onclick="togglePassVisibility('adminLoginPass', this)">🙈 Ocultar</button>
+        <input type="password" id="adminLoginPass" placeholder="Digite a senha">
+        <button type="button" class="toggle-pass-btn" id="toggleLoginPassBtn" onclick="togglePassVisibility('adminLoginPass', this)">👁️ Mostrar</button>
       </div>
     </div>
     <button type="button" class="btn btn-primary btn-block" onclick="submitAdminLogin()">Entrar</button>
@@ -2720,9 +2720,12 @@ function getPlayerDiscipline(player) {
 }
 
 /* =========================================================
-   GERADOR NATIVO DE SÚMULAS EM PDF (100% OFFLINE / A4)
+   GERADOR NATIVO DE SÚMULAS OFICIAIS EM PDF (100% OFFLINE)
+   A4 Frente e Verso (1488x2105px) — 25 Atletas por Time
    ========================================================= */
-let _currentPdfState = { filename: 'sumula.pdf', pageDataUrls: [], pdfBytes: null };
+const SUMULA_W = 1488;
+const SUMULA_H = 2105;
+let _currentPdfState = { filename: 'sumula.pdf', pageDataUrls: [], pdfBytes: null, pageLabels: [] };
 
 function loadImageSafe(src) {
   return new Promise(resolve => {
@@ -2766,8 +2769,244 @@ function formatDateBR(iso) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+function drawBaseA4Frame(ctx) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, SUMULA_W, SUMULA_H);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(32, 28, SUMULA_W - 64, SUMULA_H - 56);
+}
+
+function drawRosterBlock(ctx, startX, startY, tableW, titlePrefix, teamObj, items, startSlotNum, totalRows, rowH, matchObj) {
+  const cols = [
+    { label: 'Ord', w: 34 },
+    { label: 'Nº', w: 42 },
+    { label: 'Nome Completo do Atleta', w: 248 },
+    { label: 'RG / Doc.', w: 88 },
+    { label: 'Gol', w: 36 },
+    { label: 'CA', w: 34 },
+    { label: 'CV', w: 34 },
+    { label: 'Assinatura', w: 172 }
+  ]; // Soma = 688px exatos
+
+  // Barra de título da equipe
+  ctx.fillStyle = '#064e3b';
+  ctx.fillRect(startX, startY, tableW, 30);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 13.5px Arial, Helvetica, sans-serif';
+  ctx.fillText(fitCanvasText(ctx, `${titlePrefix}: ${(teamObj.name || 'A DEFINIR').toUpperCase()}`, tableW - 110), startX + 10, startY + 20);
+  ctx.textAlign = 'right';
+  ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+  ctx.fillStyle = '#a7f3d0';
+  ctx.fillText(`(${totalRows} vagas)`, startX + tableW - 10, startY + 20);
+
+  // Cabeçalho das colunas
+  let cx = startX;
+  const colHdrY = startY + 30;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(startX, colHdrY, tableW, 26);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(startX, colHdrY, tableW, 26);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '800 11px Arial, Helvetica, sans-serif';
+  cols.forEach((c, ci) => {
+    if (ci > 0) {
+      ctx.beginPath();
+      ctx.moveTo(cx, colHdrY);
+      ctx.lineTo(cx, colHdrY + 26);
+      ctx.stroke();
+    }
+    ctx.textAlign = c.label === 'Nome Completo do Atleta' ? 'left' : 'center';
+    ctx.fillText(c.label, c.label === 'Nome Completo do Atleta' ? cx + 7 : cx + c.w / 2, colHdrY + 17);
+    cx += c.w;
+  });
+
+  // Linhas de atletas (sempre 25 por time na página principal)
+  for (let r = 0; r < totalRows; r++) {
+    const ry = startY + 56 + r * rowH;
+    const slotNum = String(startSlotNum + r).padStart(2, '0');
+    const entry = items[r];
+    const isSusp = !!(entry && entry.status && entry.status.suspended);
+
+    ctx.fillStyle = isSusp ? '#fee2e2' : (r % 2 === 0 ? '#ffffff' : '#f8fafc');
+    ctx.fillRect(startX, ry, tableW, rowH);
+    ctx.strokeStyle = isSusp ? '#dc2626' : '#94a3b8';
+    ctx.lineWidth = isSusp ? 1.4 : 0.9;
+    ctx.strokeRect(startX, ry, tableW, rowH);
+
+    // Divisórias verticais
+    let vx = startX;
+    cols.forEach((c, ci) => {
+      if (ci > 0) {
+        ctx.strokeStyle = isSusp ? '#f87171' : '#cbd5e1';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(vx, ry);
+        ctx.lineTo(vx, ry + rowH);
+        ctx.stroke();
+      }
+      vx += c.w;
+    });
+
+    const textY = ry + rowH / 2 + 4.5;
+
+    // Coluna Ordem (01 a 25)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isSusp ? '#991b1b' : '#475569';
+    ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+    ctx.fillText(slotNum, startX + cols[0].w / 2, textY);
+
+    if (entry) {
+      const p = entry.player;
+      const st = entry.status;
+      const xOrd = startX;
+      const xNum = xOrd + cols[0].w;
+      const xName = xNum + cols[1].w;
+      const xDoc = xName + cols[2].w;
+      const xGol = xDoc + cols[3].w;
+      const xCA = xGol + cols[4].w;
+      const xCV = xCA + cols[5].w;
+      const xSig = xCV + cols[6].w;
+
+      if (isSusp) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = '800 12px Arial, Helvetica, sans-serif';
+        ctx.fillText('—', xNum + cols[1].w / 2, textY);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#991b1b';
+        ctx.font = '800 12px Arial, Helvetica, sans-serif';
+        ctx.fillText(fitCanvasText(ctx, p.name + ' [SUSPENSO]', cols[2].w - 10), xName + 6, textY);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+        ctx.fillText('SUSPENSO', xDoc + cols[3].w / 2, textY);
+        ctx.font = '800 12px Arial, Helvetica, sans-serif';
+        ctx.fillText('X', xGol + cols[4].w / 2, textY);
+        ctx.fillText('X', xCA + cols[5].w / 2, textY);
+        ctx.fillText('X', xCV + cols[6].w / 2, textY);
+        ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+        ctx.fillText('IMPEDIDO DE ATUAR', xSig + cols[7].w / 2, textY);
+      } else {
+        if (p.number) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 12px Arial, Helvetica, sans-serif';
+          ctx.fillText(String(p.number), xNum + cols[1].w / 2, textY);
+        }
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = st.pendurado ? '#92400e' : '#0f172a';
+        ctx.font = '700 12px Arial, Helvetica, sans-serif';
+        let nameDisp = p.name;
+        if (st.pendurado) nameDisp += ` (${st.yellowsBefore} CA • Pend.)`;
+        else if (st.yellowsBefore > 0) nameDisp += ` (${st.yellowsBefore} CA)`;
+        ctx.fillText(fitCanvasText(ctx, nameDisp, cols[2].w - 10), xName + 6, textY);
+
+        if (p.doc) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 10.5px Arial, Helvetica, sans-serif';
+          ctx.fillText(fitCanvasText(ctx, String(p.doc), cols[3].w - 6), xDoc + cols[3].w / 2, textY);
+        }
+
+        // Preenche automaticamente gols e cartões se a partida já estiver encerrada
+        if (matchObj && matchObj.played) {
+          const pGoals = (matchObj.goals || []).filter(g => g.playerId === p.id && !g.ownGoal).length;
+          const pOwnGoals = (matchObj.goals || []).filter(g => g.playerId === p.id && g.ownGoal).length;
+          const pY = (matchObj.cards || []).filter(c => c.playerId === p.id && c.type === 'yellow').length;
+          const pR = (matchObj.cards || []).filter(c => c.playerId === p.id && c.type === 'red').length;
+
+          ctx.textAlign = 'center';
+          if (pGoals > 0 || pOwnGoals > 0) {
+            ctx.fillStyle = pOwnGoals > 0 && pGoals === 0 ? '#dc2626' : '#0f172a';
+            ctx.font = '800 12px Arial, Helvetica, sans-serif';
+            const gTxt = pGoals > 0 ? String(pGoals) + (pOwnGoals > 0 ? `+${pOwnGoals}C` : '') : `${pOwnGoals}C`;
+            ctx.fillText(gTxt, xGol + cols[4].w / 2, textY);
+          }
+          if (pY > 0) {
+            ctx.fillStyle = '#b45309';
+            ctx.font = '800 12px Arial, Helvetica, sans-serif';
+            ctx.fillText(String(pY), xCA + cols[5].w / 2, textY);
+          }
+          if (pR > 0) {
+            ctx.fillStyle = '#dc2626';
+            ctx.font = '800 12px Arial, Helvetica, sans-serif';
+            ctx.fillText(String(pR), xCV + cols[6].w / 2, textY);
+          }
+        }
+      }
+    }
+  }
+}
+
+function drawStaffBlock(ctx, startX, startY, tableW, titlePrefix, teamObj) {
+  const roles = ['Técnico', 'Aux. Técnico', 'Prep. Físico', 'Massagista', 'Médico / Socor.'];
+  const cols = [
+    { label: 'Cargo', w: 122 },
+    { label: 'Nome Completo', w: 270 },
+    { label: 'Doc. / CREF / CRM', w: 120 },
+    { label: 'Assinatura', w: 176 }
+  ]; // Soma = 688px
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(startX, startY, tableW, 25);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 11.5px Arial, Helvetica, sans-serif';
+  ctx.fillText(fitCanvasText(ctx, `COMISSÃO TÉCNICA — ${titlePrefix}: ${(teamObj.name || '').toUpperCase()}`, tableW - 16), startX + 8, startY + 17);
+
+  let cx = startX;
+  const hdrY = startY + 25;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(startX, hdrY, tableW, 21);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(startX, hdrY, tableW, 21);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+  cols.forEach((c, ci) => {
+    if (ci > 0) {
+      ctx.beginPath(); ctx.moveTo(cx, hdrY); ctx.lineTo(cx, hdrY + 21); ctx.stroke();
+    }
+    ctx.textAlign = c.label === 'Nome Completo' ? 'left' : 'center';
+    ctx.fillText(c.label, c.label === 'Nome Completo' ? cx + 6 : cx + c.w / 2, hdrY + 14.5);
+    cx += c.w;
+  });
+
+  const rowH = 29;
+  roles.forEach((role, r) => {
+    const ry = hdrY + 21 + r * rowH;
+    ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f8fafc';
+    ctx.fillRect(startX, ry, tableW, rowH);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(startX, ry, tableW, rowH);
+    let vx = startX;
+    cols.forEach((c, ci) => {
+      if (ci > 0) {
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(vx, ry); ctx.lineTo(vx, ry + rowH); ctx.stroke();
+      }
+      vx += c.w;
+    });
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#334155';
+    ctx.font = '700 11px Arial, Helvetica, sans-serif';
+    ctx.fillText(role, startX + 7, ry + rowH / 2 + 4);
+  });
+}
+
 async function renderMatchSheetPages(matchObj, scope) {
-  const W = 1240, H = 1754;
+  const W = SUMULA_W, H = SUMULA_H;
+  const LX = 48, RX = 752, TW = 688, CW = 1392;
+  const FIXED_SLOTS = 25;
+
   const home = getTeamById(matchObj.homeId);
   const away = getTeamById(matchObj.awayId);
   const homePlayers = matchObj.homeId ? state.players.filter(p => p.teamId === matchObj.homeId) : [];
@@ -2787,406 +3026,712 @@ async function renderMatchSheetPages(matchObj, scope) {
     loadImageSafe(away.crest)
   ]);
 
-  const maxPlayers = Math.max(homeStatuses.length, awayStatuses.length);
-  const rowsPerPage = 22;
-  const totalPages = Math.max(1, Math.ceil(maxPlayers / rowsPerPage));
+  const stageTxt = scope === 'group'
+    ? `FASE DE GRUPOS • GRUPO ${matchObj.group} • ${matchObj.round}ª RODADA`
+    : `MATA-MATA • ${(matchObj.label || matchObj.phase || 'ELIMINATÓRIA').toUpperCase()}`;
+  const matchCode = String(matchObj.id || '').toUpperCase();
+  const now = new Date();
+  const stamp = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
   const pages = [];
+  const pageLabels = [];
 
-  for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+  // =========================================================================
+  // PÁGINA 1 — FRENTE (DADOS, PLACAR, SUSPENSÕES, 25 ATLETAS, COMISSÃO)
+  // =========================================================================
+  {
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
+    drawBaseA4Frame(ctx);
 
-    // Fundo branco A4 limpo para impressão
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
-
-    // Moldura externa sutil
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(28, 24, W - 56, H - 48);
-
-    // === 1. CABEÇALHO OFICIAL ===
+    // 1. Cabeçalho Oficial
     ctx.fillStyle = '#064e3b';
-    ctx.fillRect(44, 38, W - 88, 12);
-
+    ctx.fillRect(LX, 42, CW, 12);
     ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(44, 50, W - 88, 102);
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.fillRect(LX, 54, CW, 104);
+    ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(44, 38, W - 88, 114);
+    ctx.strokeRect(LX, 42, CW, 116);
 
-    if (logoChamp) ctx.drawImage(logoChamp, 58, 60, 74, 74);
-    if (logoCity) ctx.drawImage(logoCity, logoChamp ? 142 : 58, 64, 66, 66);
-    if (logoSport) ctx.drawImage(logoSport, W - 132, 60, 74, 74);
+    if (logoChamp) ctx.drawImage(logoChamp, LX + 14, 64, 84, 84);
+    if (logoCity) ctx.drawImage(logoCity, logoChamp ? LX + 108 : LX + 14, 68, 76, 76);
+    if (logoSport) ctx.drawImage(logoSport, LX + CW - 98, 64, 84, 84);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0f172a';
     ctx.font = '800 28px Arial, Helvetica, sans-serif';
-    ctx.fillText(fitCanvasText(ctx, (state.settings.champName || 'COPA MUNICIPAL').toUpperCase(), 720), W / 2, 86);
+    ctx.fillText(fitCanvasText(ctx, (state.settings.champName || 'COPA MUNICIPAL DE FUTEBOL').toUpperCase(), 880), W / 2, 88);
 
     ctx.fillStyle = '#065f46';
-    ctx.font = '700 16px Arial, Helvetica, sans-serif';
-    ctx.fillText(fitCanvasText(ctx, state.settings.subName || 'Prefeitura & Subsecretaria de Esportes', 720), W / 2, 112);
+    ctx.font = '700 17px Arial, Helvetica, sans-serif';
+    ctx.fillText(fitCanvasText(ctx, state.settings.subName || 'Prefeitura & Subsecretaria de Esportes', 880), W / 2, 114);
 
     ctx.fillStyle = '#334155';
-    ctx.font = '800 17px Arial, Helvetica, sans-serif';
-    const pageSuffix = totalPages > 1 ? ` — FOLHA ${pageIdx + 1}/${totalPages}` : '';
-    ctx.fillText('SÚMULA OFICIAL DE PARTIDA — ARBITRAGEM' + pageSuffix, W / 2, 140);
+    ctx.font = '800 16.5px Arial, Helvetica, sans-serif';
+    ctx.fillText('SÚMULA OFICIAL DE PARTIDA — FRENTE (RELAÇÃO DE 25 ATLETAS POR EQUIPE)', W / 2, 144);
 
-    // === 2. DADOS DA PARTIDA & PLACAR ===
+    // 2. Barra de Metadados do Jogo
     let y = 164;
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(44, y, W - 88, 36);
+    ctx.fillRect(LX, y, CW, 34);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 14px Arial, Helvetica, sans-serif';
+    ctx.font = '700 13.5px Arial, Helvetica, sans-serif';
     ctx.textAlign = 'left';
-    const stageTxt = scope === 'group'
-      ? `FASE DE GRUPOS • GRUPO ${matchObj.group} • ${matchObj.round}ª RODADA`
-      : `MATA-MATA • ${(matchObj.label || matchObj.phase || 'ELIMINATÓRIA').toUpperCase()}`;
-    ctx.fillText(fitCanvasText(ctx, stageTxt, 430), 58, y + 23);
-
+    ctx.fillText(fitCanvasText(ctx, `JOGO [${matchCode}] • ${stageTxt}`, 520), LX + 12, y + 22);
     ctx.textAlign = 'center';
-    ctx.fillText(fitCanvasText(ctx, 'LOCAL: ' + (matchObj.venue || 'A definir'), 360), W / 2 + 40, y + 23);
-
+    ctx.fillText(fitCanvasText(ctx, 'LOCAL: ' + (matchObj.venue || 'A definir'), 410), W / 2 + 20, y + 22);
     ctx.textAlign = 'right';
-    const dtTxt = `DATA: ${formatDateBR(matchObj.date)}   HORA: ${matchObj.time || '___:___'}`;
-    ctx.fillText(dtTxt, W - 58, y + 23);
+    ctx.fillText(`DATA: ${formatDateBR(matchObj.date)}   HORA: ${matchObj.time || '___:___'}`, LX + CW - 12, y + 22);
 
-    y += 36;
+    // 3. Quadro de Placar Completo (1º Tempo / Final / Pênaltis)
+    y += 34;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(44, y, W - 88, 66);
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.fillRect(LX, y, CW, 76);
+    ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(44, y, W - 88, 66);
+    ctx.strokeRect(LX, y, CW, 76);
 
-    // Escudo e nome Mandante
-    if (homeCrest) ctx.drawImage(homeCrest, 58, y + 11, 44, 44);
+    // Mandante
+    if (homeCrest) ctx.drawImage(homeCrest, LX + 12, y + 12, 52, 52);
     ctx.textAlign = 'left';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '800 11px Arial, Helvetica, sans-serif';
+    ctx.fillText('MANDANTE', homeCrest ? LX + 74 : LX + 14, y + 24);
     ctx.fillStyle = '#0f172a';
     ctx.font = '800 20px Arial, Helvetica, sans-serif';
-    const homeLabel = home.name + (home.eliminatedByWO ? ' (W.O.)' : '');
-    ctx.fillText(fitCanvasText(ctx, homeLabel, 385), homeCrest ? 112 : 60, y + 40);
+    ctx.fillText(fitCanvasText(ctx, home.name + (home.eliminatedByWO ? ' (W.O.)' : ''), 390), homeCrest ? LX + 74 : LX + 14, y + 50);
 
-    // Caixas de Placar
-    ctx.fillStyle = '#f1f5f9';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, W / 2 - 96, y + 12, 72, 42, 6);
-    ctx.fill(); ctx.stroke();
-    drawRoundedRect(ctx, W / 2 + 24, y + 12, 72, 42, 6);
-    ctx.fill(); ctx.stroke();
+    // Centro Placar: 1º Tempo | Final | Pênaltis
+    const drawMiniScore = (bx, label, w, hVal, aVal, highlight) => {
+      ctx.fillStyle = highlight ? '#064e3b' : '#e2e8f0';
+      ctx.fillRect(bx, y + 6, w, 19);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = highlight ? '#ffffff' : '#334155';
+      ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+      ctx.fillText(label, bx + w / 2, y + 19.5);
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 22px Arial, Helvetica, sans-serif';
-    ctx.fillText('X', W / 2, y + 41);
-    if (matchObj.played) {
-      ctx.font = '800 26px Arial, Helvetica, sans-serif';
-      ctx.fillText(String(matchObj.homeScore ?? 0), W / 2 - 60, y + 42);
-      ctx.fillText(String(matchObj.awayScore ?? 0), W / 2 + 60, y + 42);
-    }
+      ctx.fillStyle = highlight ? '#ecfdf5' : '#f8fafc';
+      ctx.strokeStyle = highlight ? '#064e3b' : '#64748b';
+      ctx.lineWidth = highlight ? 2 : 1.2;
+      ctx.fillRect(bx, y + 25, w, 44);
+      ctx.strokeRect(bx, y + 25, w, 44);
 
-    // Escudo e nome Visitante
-    if (awayCrest) ctx.drawImage(awayCrest, W - 102, y + 11, 44, 44);
+      const midX = bx + w / 2;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = highlight ? '800 20px Arial, Helvetica, sans-serif' : '700 16px Arial, Helvetica, sans-serif';
+      ctx.fillText('×', midX, y + 53);
+
+      if (hVal !== null && hVal !== undefined) {
+        ctx.font = highlight ? '800 26px Arial, Helvetica, sans-serif' : '800 18px Arial, Helvetica, sans-serif';
+        ctx.fillText(String(hVal), bx + w * 0.25, y + 55);
+      }
+      if (aVal !== null && aVal !== undefined) {
+        ctx.font = highlight ? '800 26px Arial, Helvetica, sans-serif' : '800 18px Arial, Helvetica, sans-serif';
+        ctx.fillText(String(aVal), bx + w * 0.75, y + 55);
+      }
+    };
+
+    drawMiniScore(548, '1º TEMPO', 112, null, null, false);
+    drawMiniScore(670, 'PLACAR FINAL', 148, matchObj.played ? (matchObj.homeScore ?? 0) : null, matchObj.played ? (matchObj.awayScore ?? 0) : null, true);
+    drawMiniScore(828, 'PÊNALTIS', 112, null, null, false);
+
+    // Visitante
+    if (awayCrest) ctx.drawImage(awayCrest, LX + CW - 64, y + 12, 52, 52);
     ctx.textAlign = 'right';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '800 11px Arial, Helvetica, sans-serif';
+    ctx.fillText('VISITANTE', awayCrest ? LX + CW - 74 : LX + CW - 14, y + 24);
     ctx.fillStyle = '#0f172a';
     ctx.font = '800 20px Arial, Helvetica, sans-serif';
-    const awayLabel = away.name + (away.eliminatedByWO ? ' (W.O.)' : '');
-    ctx.fillText(fitCanvasText(ctx, awayLabel, 385), awayCrest ? W - 112 : W - 60, y + 40);
+    ctx.fillText(fitCanvasText(ctx, away.name + (away.eliminatedByWO ? ' (W.O.)' : ''), 390), awayCrest ? LX + CW - 74 : LX + CW - 14, y + 50);
 
-    y += 78;
+    // 4. Faixa de Situação da Partida e Uniformes
+    y += 76;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(LX, y, CW, 28);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(LX, y, CW, 28);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#334155';
+    ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+    ctx.fillText('Situação:   ☐ Realizada     ☐ W.O. Mandante     ☐ W.O. Visitante     ☐ W.O. Duplo     ☐ Suspensa / Adiada', LX + 12, y + 18);
+    ctx.textAlign = 'right';
+    ctx.fillText('Uniforme Mand.: _______________     Uniforme Visit.: _______________', LX + CW - 12, y + 18);
 
-    // === 3. QUADRO DE DESTAQUE — ATLETAS SUSPENSOS NESTA PARTIDA ===
+    // 5. Quadro Vermelho de Destaque — Atletas Suspensos nesta Partida
+    y += 36;
     const hasSusp = suspHome.length > 0 || suspAway.length > 0;
     if (hasSusp) {
-      const maxSuspLines = Math.max(suspHome.length, suspAway.length, 1);
-      const boxH = 58 + maxSuspLines * 22 + 12;
+      const maxLines = Math.max(suspHome.length, suspAway.length, 1);
+      const compact = maxLines > 4;
+      const lineH = compact ? 16 : 20;
+      const boxFont = compact ? '700 11.5px Arial, Helvetica, sans-serif' : '700 12.5px Arial, Helvetica, sans-serif';
+      const boxH = 52 + Math.min(maxLines, 12) * lineH + 10;
 
       ctx.fillStyle = '#fef2f2';
-      ctx.fillRect(44, y, W - 88, boxH);
+      ctx.fillRect(LX, y, CW, boxH);
       ctx.fillStyle = '#dc2626';
-      ctx.fillRect(44, y, W - 88, 30);
+      ctx.fillRect(LX, y, CW, 27);
       ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(44, y, W - 88, boxH);
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(LX, y, CW, boxH);
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 15px Arial, Helvetica, sans-serif';
-      ctx.fillText('ATENÇÃO ARBITRAGEM — ATLETAS SUSPENSOS NESTA PARTIDA (IMPEDIDOS DE ATUAR)', W / 2, y + 20);
+      ctx.font = '800 14px Arial, Helvetica, sans-serif';
+      ctx.fillText('ATENÇÃO ARBITRAGEM — ATLETAS SUSPENSOS NESTA PARTIDA (IMPEDIDOS DE ATUAR)', W / 2, y + 19);
 
-      // Divisor vertical
       ctx.strokeStyle = '#fca5a5';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(W / 2, y + 32);
-      ctx.lineTo(W / 2, y + boxH - 4);
-      ctx.stroke();
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(W / 2, y + 29); ctx.lineTo(W / 2, y + boxH - 4); ctx.stroke();
 
-      // Coluna Mandante
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#7f1d1d';
-      ctx.font = '800 13px Arial, Helvetica, sans-serif';
-      ctx.fillText(fitCanvasText(ctx, 'MANDANTE: ' + home.name, 540), 58, y + 50);
-      if (suspHome.length === 0) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = 'italic 13px Arial, Helvetica, sans-serif';
-        ctx.fillText('Nenhum atleta suspenso nesta partida.', 58, y + 72);
-      } else {
-        suspHome.forEach((s, i) => {
-          ctx.fillStyle = '#b91c1c';
-          ctx.font = '700 13px Arial, Helvetica, sans-serif';
-          ctx.fillText(fitCanvasText(ctx, `• ${s.player.name} — ${s.reason}`, 544), 58, y + 72 + i * 22);
-        });
-      }
+      const drawSuspCol = (sx, prefix, teamName, list) => {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#7f1d1d';
+        ctx.font = '800 12px Arial, Helvetica, sans-serif';
+        ctx.fillText(fitCanvasText(ctx, `${prefix}: ${teamName} (${list.length} suspenso${list.length !== 1 ? 's' : ''})`, 660), sx, y + 46);
+        if (!list.length) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'italic 12px Arial, Helvetica, sans-serif';
+          ctx.fillText('Nenhum atleta suspenso nesta partida.', sx, y + 66);
+        } else {
+          const shown = list.slice(0, 12);
+          shown.forEach((s, i) => {
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = boxFont;
+            ctx.fillText(fitCanvasText(ctx, `• ${s.player.name} — ${s.reason}`, 664), sx, y + 66 + i * lineH);
+          });
+        }
+      };
+      drawSuspCol(LX + 12, 'MANDANTE', home.name, suspHome);
+      drawSuspCol(W / 2 + 12, 'VISITANTE', away.name, suspAway);
 
-      // Coluna Visitante
-      ctx.fillStyle = '#7f1d1d';
-      ctx.font = '800 13px Arial, Helvetica, sans-serif';
-      ctx.fillText(fitCanvasText(ctx, 'VISITANTE: ' + away.name, 540), W / 2 + 16, y + 50);
-      if (suspAway.length === 0) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = 'italic 13px Arial, Helvetica, sans-serif';
-        ctx.fillText('Nenhum atleta suspenso nesta partida.', W / 2 + 16, y + 72);
-      } else {
-        suspAway.forEach((s, i) => {
-          ctx.fillStyle = '#b91c1c';
-          ctx.font = '700 13px Arial, Helvetica, sans-serif';
-          ctx.fillText(fitCanvasText(ctx, `• ${s.player.name} — ${s.reason}`, 544), W / 2 + 16, y + 72 + i * 22);
-        });
-      }
-
-      y += boxH + 12;
+      y += boxH + 10;
     } else {
-      const boxH = 44;
       ctx.fillStyle = '#ecfdf5';
-      ctx.fillRect(44, y, W - 88, boxH);
+      ctx.fillRect(LX, y, CW, 38);
       ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(44, y, W - 88, boxH);
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(LX, y, CW, 38);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#065f46';
-      ctx.font = '800 14px Arial, Helvetica, sans-serif';
-      ctx.fillText('CONTROLE DE SUSPENSÕES: Nenhum atleta suspenso para esta partida. Todos os atletas inscritos estão aptos.', W / 2, y + 27);
-      y += boxH + 12;
+      ctx.font = '800 13.5px Arial, Helvetica, sans-serif';
+      ctx.fillText('CONTROLE DE SUSPENSÕES: Nenhum atleta suspenso para esta partida. Todos os atletas inscritos estão aptos.', W / 2, y + 24);
+      y += 48;
     }
 
-    // === 4. TABELAS DE RELAÇÃO DE ATLETAS (LADO A LADO) ===
-    const footerReserveY = 1416;
-    const availH = footerReserveY - y - 56;
-    const startIdx = pageIdx * rowsPerPage;
-    const sliceHome = homeStatuses.slice(startIdx, startIdx + rowsPerPage);
-    const sliceAway = awayStatuses.slice(startIdx, startIdx + rowsPerPage);
-    const minRows = pageIdx === 0 ? Math.max(18, Math.min(rowsPerPage, Math.max(sliceHome.length, sliceAway.length) + 3)) : Math.max(sliceHome.length, sliceAway.length, 6);
-    const rowCount = Math.min(rowsPerPage, minRows);
-    const rowH = Math.min(42, Math.floor(availH / rowCount));
+    // 6. Relação Fixa de 25 Atletas por Time (Mandante e Visitante lado a lado)
+    const rosterBottomTarget = 1712;
+    const rosterRowH = Math.max(38, Math.min(51, Math.floor((rosterBottomTarget - (y + 56)) / FIXED_SLOTS)));
+    drawRosterBlock(ctx, LX, y, TW, 'MANDANTE', home, homeStatuses.slice(0, FIXED_SLOTS), 1, FIXED_SLOTS, rosterRowH, matchObj);
+    drawRosterBlock(ctx, RX, y, TW, 'VISITANTE', away, awayStatuses.slice(0, FIXED_SLOTS), 1, FIXED_SLOTS, rosterRowH, matchObj);
 
-    const drawRosterTable = (startX, titlePrefix, teamObj, items) => {
-      const tableW = 566;
-      const cols = [
-        { label: 'Nº', w: 42 },
-        { label: 'Nome do Atleta', w: 256 },
-        { label: 'Gols', w: 46 },
-        { label: 'CA', w: 40 },
-        { label: 'CV', w: 40 },
-        { label: 'Assinatura / Doc.', w: 142 }
-      ];
+    const afterRosterY = y + 56 + FIXED_SLOTS * rosterRowH + 12;
 
-      // Título da equipe
+    // 7. Comissão Técnica (5 cargos por equipe)
+    const staffY = Math.max(afterRosterY, 1712);
+    drawStaffBlock(ctx, LX, staffY, TW, 'MANDANTE', home);
+    drawStaffBlock(ctx, RX, staffY, TW, 'VISITANTE', away);
+
+    // 8. Conferência / Assinaturas da Relação (Frente)
+    const sigBoxY = staffY + 25 + 21 + 5 * 29 + 14;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(LX, sigBoxY, CW, 84);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(LX, sigBoxY, CW, 84);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 11px Arial, Helvetica, sans-serif';
+    ctx.fillText('CONFERÊNCIA PRÉ-JOGO DA RELAÇÃO DE 25 ATLETAS E COMISSÃO TÉCNICA', W / 2, sigBoxY + 18);
+
+    const lineY = sigBoxY + 56;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.3;
+    const frontSigs = [
+      { cx: 280, label: 'Capitão (Nº: _____) / Técnico — Mandante' },
+      { cx: W / 2, label: 'Árbitro Principal / Mesário' },
+      { cx: W - 280, label: 'Capitão (Nº: _____) / Técnico — Visitante' }
+    ];
+    frontSigs.forEach(s => {
+      ctx.beginPath(); ctx.moveTo(s.cx - 180, lineY); ctx.lineTo(s.cx + 180, lineY); ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+      ctx.fillText(s.label, s.cx, lineY + 18);
+    });
+
+    // Legenda técnica Página 1
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#334155';
+    ctx.font = '700 11px Arial, Helvetica, sans-serif';
+    ctx.fillText('Legenda: Ord = Ordem de inscrição (01 a 25)   |   Nº = Camisa   |   Gol = Gols na partida (+C = Gol Contra)   |   CA = Cartão Amarelo   |   CV = Cartão Vermelho   |   Pend. = Pendurado', W / 2, H - 64);
+
+    // Rodapé Página 1
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 11px Arial, Helvetica, sans-serif';
+    ctx.fillText(`CopaGestor Pro • Súmula Oficial — Página 1 (Frente: 25 atletas por time) • Continua no Verso (Gols, Substituições, Cartões, Pênaltis e Relatório) • Emitida em ${stamp}`, W / 2, H - 38);
+
+    pages.push(canvas.toDataURL('image/jpeg', 0.87));
+    pageLabels.push(`${home.name} x ${away.name} — Frente (25 atletas por time)`);
+  }
+
+  // Se alguma equipe tiver mais de 25 atletas inscritos, gera Folha Extra automática
+  if (homeStatuses.length > FIXED_SLOTS || awayStatuses.length > FIXED_SLOTS) {
+    const extraMax = Math.max(homeStatuses.length, awayStatuses.length) - FIXED_SLOTS;
+    const extraRows = Math.max(extraMax, 10);
+    const extraPages = Math.ceil(extraRows / FIXED_SLOTS);
+    for (let ep = 0; ep < extraPages; ep++) {
+      const startSlot = FIXED_SLOTS + ep * FIXED_SLOTS;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      drawBaseA4Frame(ctx);
+
       ctx.fillStyle = '#064e3b';
-      ctx.fillRect(startX, y, tableW, 30);
-      ctx.textAlign = 'left';
+      ctx.fillRect(LX, 42, CW, 46);
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 13px Arial, Helvetica, sans-serif';
-      ctx.fillText(fitCanvasText(ctx, `${titlePrefix}: ${teamObj.name.toUpperCase()}`, tableW - 20), startX + 10, y + 20);
+      ctx.font = '800 19px Arial, Helvetica, sans-serif';
+      ctx.fillText(`FOLHA EXTRA DE ATLETAS — ${home.name.toUpperCase()} × ${away.name.toUpperCase()} (Nº ${startSlot + 1} A ${startSlot + FIXED_SLOTS})`, W / 2, 72);
 
-      // Cabeçalho das colunas
-      let cx = startX;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(startX, y + 30, tableW, 24);
+      const eRowH = 62;
+      drawRosterBlock(ctx, LX, 108, TW, 'MANDANTE', home, homeStatuses.slice(startSlot, startSlot + FIXED_SLOTS), startSlot + 1, FIXED_SLOTS, eRowH, matchObj);
+      drawRosterBlock(ctx, RX, 108, TW, 'VISITANTE', away, awayStatuses.slice(startSlot, startSlot + FIXED_SLOTS), startSlot + 1, FIXED_SLOTS, eRowH, matchObj);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 11px Arial, Helvetica, sans-serif';
+      ctx.fillText(`CopaGestor Pro • Folha Extra de Continuação • Jogo [${matchCode}] • Emitida em ${stamp}`, W / 2, H - 38);
+
+      pages.push(canvas.toDataURL('image/jpeg', 0.87));
+      pageLabels.push(`${home.name} x ${away.name} — Folha Extra (${startSlot + 1}–${startSlot + FIXED_SLOTS})`);
+    }
+  }
+
+  // =========================================================================
+  // PÁGINA 2 — VERSO (ARBITRAGEM, HORÁRIOS, GOLS, SUBST., CARTÕES, PÊNALTIS, RELATÓRIO)
+  // =========================================================================
+  {
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    drawBaseA4Frame(ctx);
+
+    // 1. Cabeçalho Compacto do Verso
+    ctx.fillStyle = '#064e3b';
+    ctx.fillRect(LX, 42, CW, 10);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(LX, 52, CW, 76);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(LX, 42, CW, 86);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 21px Arial, Helvetica, sans-serif';
+    ctx.fillText(fitCanvasText(ctx, `${(state.settings.champName || 'COPA MUNICIPAL').toUpperCase()} — RELATÓRIO TÉCNICO E DISCIPLINAR (VERSO)`, CW - 40), W / 2, 78);
+    ctx.fillStyle = '#065f46';
+    ctx.font = '700 14px Arial, Helvetica, sans-serif';
+    ctx.fillText(fitCanvasText(ctx, `JOGO [${matchCode}] • ${stageTxt} • ${home.name} × ${away.name} • ${formatDateBR(matchObj.date)} • ${matchObj.venue || 'A definir'}`, CW - 40), W / 2, 108);
+
+    // 2. Controle de Horários e Equipe de Arbitragem
+    let y = 140;
+    const timeW = 556, refW = 820, refX = LX + timeW + 16;
+
+    // Esquerda: Controle de Horários
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(LX, y, timeW, 28);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 12.5px Arial, Helvetica, sans-serif';
+    ctx.fillText('CONTROLE DE HORÁRIOS E DURAÇÃO', LX + 10, y + 19);
+
+    const timeRows = [
+      '1º Tempo:   Início: ___:___   Término: ___:___   Acrésc.: ___ min',
+      'Intervalo:   Duração: ___ min   Retorno previsto: ___:___',
+      '2º Tempo:   Início: ___:___   Término: ___:___   Acrésc.: ___ min',
+      'Atraso?   ☐ Não   ☐ Sim (___ min)   Causa: _______________'
+    ];
+    timeRows.forEach((txt, i) => {
+      const ry = y + 28 + i * 40;
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(LX, ry, timeW, 40);
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1;
-      ctx.strokeRect(startX, y + 30, tableW, 24);
+      ctx.strokeRect(LX, ry, timeW, 40);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 12px Arial, Helvetica, sans-serif';
+      ctx.fillText(txt, LX + 10, ry + 25);
+    });
+
+    // Direita: Equipe de Arbitragem
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(refX, y, refW, 28);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 12.5px Arial, Helvetica, sans-serif';
+    ctx.fillText('EQUIPE DE ARBITRAGEM E DELEGADOS', refX + 10, y + 19);
+
+    const refCols = [
+      { label: 'Função', w: 170 },
+      { label: 'Nome Completo', w: 390 },
+      { label: 'Assinatura', w: 260 }
+    ]; // Soma = 820px
+    let rcx = refX;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(refX, y + 28, refW, 20);
+    ctx.strokeStyle = '#64748b';
+    ctx.strokeRect(refX, y + 28, refW, 20);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+    refCols.forEach((c, ci) => {
+      if (ci > 0) { ctx.beginPath(); ctx.moveTo(rcx, y + 28); ctx.lineTo(rcx, y + 48); ctx.stroke(); }
+      ctx.textAlign = 'left';
+      ctx.fillText(c.label, rcx + 8, y + 42);
+      rcx += c.w;
+    });
+
+    const refRoles = ['Árbitro Principal', 'Assistente 1', 'Assistente 2', '4º Árbitro / Reserva', 'Mesário / Delegado'];
+    refRoles.forEach((role, i) => {
+      const ry = y + 48 + i * 28;
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(refX, ry, refW, 28);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(refX, ry, refW, 28);
+      let vx = refX;
+      refCols.forEach((c, ci) => {
+        if (ci > 0) { ctx.beginPath(); ctx.moveTo(vx, ry); ctx.lineTo(vx, ry + 28); ctx.stroke(); }
+        vx += c.w;
+      });
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(role, refX + 8, ry + 18);
+    });
+
+    // 3. Cronologia dos Gols (10 linhas por lado)
+    y += 202;
+    const drawGoalsTable = (sx, titlePrefix, teamObj, goalsList) => {
+      const cols = [
+        { label: 'Min.', w: 58 },
+        { label: 'T', w: 46 },
+        { label: 'Nº', w: 48 },
+        { label: 'Nome do Atleta', w: 336 },
+        { label: 'Tipo (N / P / C / F)*', w: 200 }
+      ]; // Soma = 688px
+
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(sx, y, TW, 28);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12.5px Arial, Helvetica, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, `GOLS — ${titlePrefix}: ${(teamObj.name || '').toUpperCase()}`, TW - 16), sx + 10, y + 19);
+
+      let cx = sx;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(sx, y + 28, TW, 23);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx, y + 28, TW, 23);
       ctx.fillStyle = '#0f172a';
-      ctx.font = '800 11px Arial, Helvetica, sans-serif';
-      cols.forEach(c => {
+      ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+      cols.forEach((c, ci) => {
+        if (ci > 0) { ctx.beginPath(); ctx.moveTo(cx, y + 28); ctx.lineTo(cx, y + 51); ctx.stroke(); }
         ctx.textAlign = c.label === 'Nome do Atleta' ? 'left' : 'center';
-        ctx.fillText(c.label, c.label === 'Nome do Atleta' ? cx + 8 : cx + c.w / 2, y + 46);
+        ctx.fillText(c.label, c.label === 'Nome do Atleta' ? cx + 7 : cx + c.w / 2, y + 43);
         cx += c.w;
       });
 
-      // Linhas de atletas
-      for (let r = 0; r < rowCount; r++) {
-        const ry = y + 54 + r * rowH;
-        const entry = items[r];
-        const isSusp = entry && entry.status.suspended;
-
-        ctx.fillStyle = isSusp ? '#fee2e2' : (r % 2 === 0 ? '#ffffff' : '#f8fafc');
-        ctx.fillRect(startX, ry, tableW, rowH);
-        ctx.strokeStyle = isSusp ? '#f87171' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(startX, ry, tableW, rowH);
-
-        // Divisórias verticais
-        let vx = startX;
+      const rows = 10, rH = 31;
+      for (let r = 0; r < rows; r++) {
+        const ry = y + 51 + r * rH;
+        ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(sx, ry, TW, rH);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(sx, ry, TW, rH);
+        let vx = sx;
         cols.forEach((c, ci) => {
-          if (ci > 0) {
-            ctx.beginPath();
-            ctx.moveTo(vx, ry);
-            ctx.lineTo(vx, ry + rowH);
-            ctx.stroke();
-          }
+          if (ci > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(vx, ry); ctx.lineTo(vx, ry + rH); ctx.stroke(); }
           vx += c.w;
         });
 
-        if (entry) {
-          const p = entry.player;
-          const st = entry.status;
-          const textY = ry + rowH / 2 + 5;
-
-          if (isSusp) {
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#b91c1c';
-            ctx.font = '800 12px Arial, Helvetica, sans-serif';
-            ctx.fillText('—', startX + 21, textY);
-
-            ctx.textAlign = 'left';
-            ctx.font = '800 12px Arial, Helvetica, sans-serif';
-            ctx.fillText(fitCanvasText(ctx, p.name + ' [SUSPENSO]', 244), startX + 48, textY);
-
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#dc2626';
-            ctx.fillText('X', startX + 42 + 256 + 23, textY);
-            ctx.fillText('X', startX + 42 + 256 + 46 + 20, textY);
-            ctx.fillText('X', startX + 42 + 256 + 46 + 40 + 20, textY);
-            ctx.font = '800 10px Arial, Helvetica, sans-serif';
-            ctx.fillText('IMPEDIDO DE ATUAR', startX + 42 + 256 + 46 + 40 + 40 + 71, textY);
-          } else {
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '700 12px Arial, Helvetica, sans-serif';
-            let nameDisp = p.name;
-            if (st.pendurado) {
-              nameDisp += ` (${st.yellowsBefore} CA - Pend.)`;
-            } else if (st.yellowsBefore > 0) {
-              nameDisp += ` (${st.yellowsBefore} CA)`;
-            }
-            ctx.fillText(fitCanvasText(ctx, nameDisp, 244), startX + 48, textY);
-
-            // Se a partida já tiver sido encerrada, preenche gols e cartões lançados nela
-            if (matchObj.played) {
-              const pGoals = (matchObj.goals || []).filter(g => g.playerId === p.id && !g.ownGoal).length;
-              const pOwnGoals = (matchObj.goals || []).filter(g => g.playerId === p.id && g.ownGoal).length;
-              const pY = (matchObj.cards || []).filter(c => c.playerId === p.id && c.type === 'yellow').length;
-              const pR = (matchObj.cards || []).filter(c => c.playerId === p.id && c.type === 'red').length;
-
-              ctx.textAlign = 'center';
-              if (pGoals > 0 || pOwnGoals > 0) {
-                ctx.fillStyle = pOwnGoals > 0 && pGoals === 0 ? '#dc2626' : '#0f172a';
-                ctx.font = '800 12px Arial, Helvetica, sans-serif';
-                const gTxt = pGoals > 0 ? String(pGoals) + (pOwnGoals > 0 ? ` (+${pOwnGoals}C)` : '') : `${pOwnGoals}C`;
-                ctx.fillText(gTxt, startX + 42 + 256 + 23, textY);
-              }
-              if (pY > 0) {
-                ctx.fillStyle = '#b45309';
-                ctx.font = '800 12px Arial, Helvetica, sans-serif';
-                ctx.fillText(String(pY), startX + 42 + 256 + 46 + 20, textY);
-              }
-              if (pR > 0) {
-                ctx.fillStyle = '#dc2626';
-                ctx.font = '800 12px Arial, Helvetica, sans-serif';
-                ctx.fillText(String(pR), startX + 42 + 256 + 46 + 40 + 20, textY);
-              }
-            }
-          }
+        const g = goalsList[r];
+        if (g) {
+          const p = getPlayerById(g.playerId);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = g.ownGoal ? '#dc2626' : '#0f172a';
+          ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+          ctx.fillText(fitCanvasText(ctx, p.name + (g.ownGoal ? ' (Contra)' : ''), cols[3].w - 10), sx + 58 + 46 + 48 + 7, ry + 20);
+          ctx.textAlign = 'center';
+          ctx.fillText(g.ownGoal ? '☑ C' : '☑ N', sx + 58 + 46 + 48 + 336 + 100, ry + 20);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 10.5px Arial, Helvetica, sans-serif';
+          ctx.fillText('☐N  ☐P  ☐C  ☐F', sx + 58 + 46 + 48 + 336 + 100, ry + 20);
         }
       }
     };
 
-    drawRosterTable(44, 'MANDANTE', home, sliceHome);
-    drawRosterTable(630, 'VISITANTE', away, sliceAway);
+    const homeGoalsCredited = matchObj.played ? (matchObj.goals || []).filter(g => g.creditedTeamId === home.id) : [];
+    const awayGoalsCredited = matchObj.played ? (matchObj.goals || []).filter(g => g.creditedTeamId === away.id) : [];
+    drawGoalsTable(LX, 'MANDANTE', home, homeGoalsCredited);
+    drawGoalsTable(RX, 'VISITANTE', away, awayGoalsCredited);
 
-    // === 5. ARBITRAGEM, OCORRÊNCIAS E ASSINATURAS ===
-    let fy = 1424;
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(44, fy, W - 88, 72);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(44, fy, W - 88, 72);
+    y += 51 + 10 * 31 + 18;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 10.5px Arial, Helvetica, sans-serif';
+    ctx.fillText('*Tipo de Gol:  N = Normal (bola rolando)   |   P = Pênalti   |   C = Gol Contra (creditado ao adversário)   |   F = Falta direta   |   T = Tempo (1º ou 2º)', W / 2, y - 4);
 
-    ctx.beginPath();
-    ctx.moveTo(W / 2, fy); ctx.lineTo(W / 2, fy + 72);
-    ctx.moveTo(44, fy + 36); ctx.lineTo(W - 44, fy + 36);
-    ctx.stroke();
+    // 4. Registro de Substituições (8 linhas por lado)
+    y += 10;
+    const drawSubsTable = (sx, titlePrefix, teamObj) => {
+      const cols = [
+        { label: 'Ord', w: 40 },
+        { label: 'Min./T', w: 68 },
+        { label: 'Saiu (Nº e Nome)', w: 290 },
+        { label: 'Entrou (Nº e Nome)', w: 290 }
+      ]; // Soma = 688px
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#334155';
-    ctx.font = '800 12px Arial, Helvetica, sans-serif';
-    ctx.fillText('ÁRBITRO PRINCIPAL:', 56, fy + 23);
-    ctx.fillText('ASSISTENTE 1:', W / 2 + 14, fy + 23);
-    ctx.fillText('ASSISTENTE 2:', 56, fy + 59);
-    ctx.fillText('MESÁRIO / REPRESENTANTE:', W / 2 + 14, fy + 59);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(sx, y, TW, 28);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12.5px Arial, Helvetica, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, `SUBSTITUIÇÕES — ${titlePrefix}: ${(teamObj.name || '').toUpperCase()}`, TW - 16), sx + 10, y + 19);
 
-    fy += 82;
+      let cx = sx;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(sx, y + 28, TW, 23);
+      ctx.strokeStyle = '#64748b';
+      ctx.strokeRect(sx, y + 28, TW, 23);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+      cols.forEach((c, ci) => {
+        if (ci > 0) { ctx.beginPath(); ctx.moveTo(cx, y + 28); ctx.lineTo(cx, y + 51); ctx.stroke(); }
+        ctx.textAlign = (c.label.includes('Saiu') || c.label.includes('Entrou')) ? 'left' : 'center';
+        ctx.fillText(c.label, (c.label.includes('Saiu') || c.label.includes('Entrou')) ? cx + 7 : cx + c.w / 2, y + 43);
+        cx += c.w;
+      });
+
+      const rows = 8, rH = 31;
+      for (let r = 0; r < rows; r++) {
+        const ry = y + 51 + r * rH;
+        ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(sx, ry, TW, rH);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(sx, ry, TW, rH);
+        let vx = sx;
+        cols.forEach((c, ci) => {
+          if (ci > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(vx, ry); ctx.lineTo(vx, ry + rH); ctx.stroke(); }
+          vx += c.w;
+        });
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 11px Arial, Helvetica, sans-serif';
+        ctx.fillText(String(r + 1), sx + 20, ry + 20);
+      }
+    };
+
+    drawSubsTable(LX, 'MANDANTE', home);
+    drawSubsTable(RX, 'VISITANTE', away);
+
+    // 5. Relação Detalhada de Cartões (9 linhas por lado)
+    y += 51 + 8 * 31 + 14;
+    const drawCardsTable = (sx, titlePrefix, teamObj, cardsList) => {
+      const cols = [
+        { label: 'Min./T', w: 62 },
+        { label: 'Nº', w: 46 },
+        { label: 'Nome do Atleta', w: 224 },
+        { label: 'CA / CV', w: 72 },
+        { label: 'Motivo / Infração Disciplinar', w: 284 }
+      ]; // Soma = 688px
+
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(sx, y, TW, 28);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12.5px Arial, Helvetica, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, `CARTÕES — ${titlePrefix}: ${(teamObj.name || '').toUpperCase()}`, TW - 16), sx + 10, y + 19);
+
+      let cx = sx;
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(sx, y + 28, TW, 23);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx, y + 28, TW, 23);
+      ctx.fillStyle = '#78350f';
+      ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+      cols.forEach((c, ci) => {
+        if (ci > 0) { ctx.beginPath(); ctx.moveTo(cx, y + 28); ctx.lineTo(cx, y + 51); ctx.stroke(); }
+        ctx.textAlign = (c.label.includes('Nome') || c.label.includes('Motivo')) ? 'left' : 'center';
+        ctx.fillText(c.label, (c.label.includes('Nome') || c.label.includes('Motivo')) ? cx + 7 : cx + c.w / 2, y + 43);
+        cx += c.w;
+      });
+
+      const rows = 9, rH = 31;
+      for (let r = 0; r < rows; r++) {
+        const ry = y + 51 + r * rH;
+        const cItem = cardsList[r];
+        ctx.fillStyle = (cItem && cItem.type === 'red') ? '#fef2f2' : (r % 2 === 0 ? '#ffffff' : '#fffbeb');
+        ctx.fillRect(sx, ry, TW, rH);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(sx, ry, TW, rH);
+        let vx = sx;
+        cols.forEach((c, ci) => {
+          if (ci > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(vx, ry); ctx.lineTo(vx, ry + rH); ctx.stroke(); }
+          vx += c.w;
+        });
+
+        if (cItem) {
+          const p = getPlayerById(cItem.playerId);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = cItem.type === 'red' ? '#b91c1c' : '#0f172a';
+          ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+          ctx.fillText(fitCanvasText(ctx, p.name, cols[2].w - 10), sx + 62 + 46 + 7, ry + 20);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = cItem.type === 'red' ? '#dc2626' : '#b45309';
+          ctx.font = '800 11.5px Arial, Helvetica, sans-serif';
+          ctx.fillText(cItem.type === 'red' ? 'CV' : 'CA', sx + 62 + 46 + 224 + 36, ry + 20);
+        }
+      }
+    };
+
+    const homeCardsLog = matchObj.played ? (matchObj.cards || []).filter(c => c.teamId === home.id) : [];
+    const awayCardsLog = matchObj.played ? (matchObj.cards || []).filter(c => c.teamId === away.id) : [];
+    drawCardsTable(LX, 'MANDANTE', home, homeCardsLog);
+    drawCardsTable(RX, 'VISITANTE', away, awayCardsLog);
+
+    // 6. Quadro de Disputa de Pênaltis (Desempate)
+    y += 51 + 9 * 31 + 14;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(LX, y, CW, 27);
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(44, fy, W - 88, 108);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(44, fy, W - 88, 24);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.strokeRect(44, fy, W - 88, 108);
+    ctx.font = '800 12px Arial, Helvetica, sans-serif';
+    ctx.fillText('DISPUTA DE PÊNALTIS (DESEMPATE / MATA-MATA)   —   Marcar: ( ✓ ) Convertido   |   ( X ) Perdido / Defendido', W / 2, y + 18);
 
+    const penCols = [
+      { label: 'Equipe', w: 320 },
+      { label: '1ª', w: 72 }, { label: '2ª', w: 72 }, { label: '3ª', w: 72 }, { label: '4ª', w: 72 }, { label: '5ª', w: 72 },
+      { label: '6ª', w: 72 }, { label: '7ª', w: 72 }, { label: '8ª', w: 72 }, { label: '9ª', w: 72 }, { label: '10ª', w: 72 },
+      { label: 'TOTAL', w: 122 }, { label: 'Vencedor?', w: 230 }
+    ]; // Soma = 320 + 720 + 122 + 230 = 1392px
+
+    let px = LX;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(LX, y + 27, CW, 22);
+    ctx.strokeStyle = '#64748b';
+    ctx.strokeRect(LX, y + 27, CW, 22);
     ctx.fillStyle = '#0f172a';
     ctx.font = '800 11px Arial, Helvetica, sans-serif';
-    ctx.fillText('RELATÓRIO DE OCORRÊNCIAS / OBSERVAÇÕES / W.O. / DISPUTA DE PÊNALTIS:', 56, fy + 16);
+    penCols.forEach((c, ci) => {
+      if (ci > 0) { ctx.beginPath(); ctx.moveTo(px, y + 27); ctx.lineTo(px, y + 49); ctx.stroke(); }
+      ctx.textAlign = c.label === 'Equipe' ? 'left' : 'center';
+      ctx.fillText(c.label, c.label === 'Equipe' ? px + 8 : px + c.w / 2, y + 42);
+      px += c.w;
+    });
 
+    [
+      { label: 'Mand.: ' + home.name },
+      { label: 'Visit.: ' + away.name }
+    ].forEach((rowObj, i) => {
+      const ry = y + 49 + i * 35;
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(LX, ry, CW, 35);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(LX, ry, CW, 35);
+      let vx = LX;
+      penCols.forEach((c, ci) => {
+        if (ci > 0) { ctx.beginPath(); ctx.moveTo(vx, ry); ctx.lineTo(vx, ry + 35); ctx.stroke(); }
+        vx += c.w;
+      });
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 12px Arial, Helvetica, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, rowObj.label, 304), LX + 8, ry + 22);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 11px Arial, Helvetica, sans-serif';
+      ctx.fillText('☐ Sim   ☐ Não', LX + CW - 115, ry + 22);
+    });
+
+    // 7. Relatório de Ocorrências, Condições do Campo e Observações Finais
+    y += 49 + 2 * 35 + 14;
+    const occH = 342;
+    ctx.fillStyle = '#064e3b';
+    ctx.fillRect(LX, y, CW, 27);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 12px Arial, Helvetica, sans-serif';
+    ctx.fillText('RELATÓRIO DE OCORRÊNCIAS, EXPULSÕES, W.O., LESÕES, INVASÃO, CONDIÇÕES DO CAMPO E OBSERVAÇÕES GERAIS', LX + 10, y + 18);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(LX, y + 27, CW, 28);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeRect(LX, y + 27, CW, 28);
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+    ctx.fillText('Campo/Gramado:  ☐ Ótimo  ☐ Bom  ☐ Regular  ☐ Ruim     |     Segurança/Polícia:  ☐ Sim  ☐ Não     |     Socorro/Ambulância:  ☐ Sim  ☐ Não     |     Bolas Oficiais:  ☐ Sim  ☐ Não', LX + 12, y + 45);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(LX, y + 55, CW, occH - 55);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeRect(LX, y + 55, CW, occH - 55);
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1;
-    for (let l = 1; l <= 3; l++) {
+    const ruledLines = 8;
+    const lineStep = (occH - 55) / ruledLines;
+    for (let l = 1; l < ruledLines; l++) {
       ctx.beginPath();
-      ctx.moveTo(56, fy + 24 + l * 26);
-      ctx.lineTo(W - 56, fy + 24 + l * 26);
+      ctx.moveTo(LX + 12, y + 55 + l * lineStep);
+      ctx.lineTo(LX + CW - 12, y + 55 + l * lineStep);
       ctx.stroke();
     }
 
-    // Assinaturas
-    fy += 152;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    const sigCols = [
-      { cx: 225, label: 'Capitão / Técnico — Mandante' },
-      { cx: W / 2, label: 'Árbitro Principal' },
-      { cx: W - 225, label: 'Capitão / Técnico — Visitante' }
-    ];
-    sigCols.forEach(sc => {
-      ctx.beginPath();
-      ctx.moveTo(sc.cx - 150, fy);
-      ctx.lineTo(sc.cx + 150, fy);
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#334155';
-      ctx.font = '700 12px Arial, Helvetica, sans-serif';
-      ctx.fillText(sc.label, sc.cx, fy + 18);
-    });
+    // 8. Assinaturas Finais (2 fileiras x 3 assinaturas)
+    y += occH + 14;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(LX, y, CW, 128);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(LX, y, CW, 128);
 
-    // Rodapé
-    const now = new Date();
-    const stamp = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const drawSigRow = (sy, labels) => {
+      const xs = [280, W / 2, W - 280];
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.3;
+      labels.forEach((lbl, idx) => {
+        ctx.beginPath(); ctx.moveTo(xs[idx] - 180, sy); ctx.lineTo(xs[idx] + 180, sy); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+        ctx.fillText(lbl, xs[idx], sy + 17);
+      });
+    };
+    drawSigRow(y + 42, ['Capitão / Técnico — Mandante', 'Árbitro Principal', 'Capitão / Técnico — Visitante']);
+    drawSigRow(y + 100, ['Assistente 1', 'Mesário / Delegado da Partida', 'Assistente 2']);
+
+    // Rodapé Página 2
     ctx.textAlign = 'center';
     ctx.fillStyle = '#64748b';
     ctx.font = '600 11px Arial, Helvetica, sans-serif';
-    ctx.fillText(`CopaGestor Pro • Súmula Oficial de Arbitragem • Emitida em ${stamp} • Legenda: CA = Cartão Amarelo | CV = Cartão Vermelho | Pend. = Pendurado`, W / 2, H - 34);
+    ctx.fillText(`CopaGestor Pro • Súmula Oficial — Página 2 (Verso: Relatório Completo) • Legenda: CA = Amarelo | CV = Vermelho | Pend. = Pendurado | W.O. = Walkover • Emitida em ${stamp}`, W / 2, H - 38);
 
-    pages.push(canvas.toDataURL('image/jpeg', 0.90));
+    pages.push(canvas.toDataURL('image/jpeg', 0.87));
+    pageLabels.push(`${home.name} x ${away.name} — Verso (Relatório Completo)`);
   }
 
-  return { pages, suspHome, suspAway };
+  return { pages, pageLabels, suspHome, suspAway };
 }
 
 function buildBinaryPDFFromJpegDataUrls(dataUrls) {
   const pageW = 595.28, pageH = 841.89;
-  const imgW = 1240, imgH = 1754;
+  const imgW = SUMULA_W, imgH = SUMULA_H;
   const parts = [];
   const offsets = {};
   let pos = 0;
@@ -3250,14 +3795,23 @@ function buildBinaryPDFFromJpegDataUrls(dataUrls) {
   return merged;
 }
 
+function renderPdfPreviewList(pages, labels) {
+  document.getElementById('pdfPreviewContainer').innerHTML = pages.map((url, idx) =>
+    `<div style="width:100%;text-align:center;">
+      <div style="font-size:11px;color:#cbd5e1;font-weight:700;margin-bottom:4px;">Página ${idx + 1} de ${pages.length}${labels && labels[idx] ? ' • ' + labels[idx] : ''}</div>
+      <img src="${url}" style="width:100%;max-width:610px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.45);background:#fff;">
+    </div>`
+  ).join('');
+}
+
 async function openSingleMatchPDF(matchId, scope, autoDownload) {
   if (!isAdmin) return alert('Acesso restrito ao Administrador.');
   const arr = scope === 'group' ? state.matches : state.knockout;
   const matchObj = arr.find(x => x.id === matchId);
   if (!matchObj) return alert('Partida não encontrada.');
 
-  showToast('Gerando súmula em PDF...');
-  const { pages, suspHome, suspAway } = await renderMatchSheetPages(matchObj, scope);
+  showToast('Gerando súmula completa em PDF (2 páginas)...');
+  const { pages, pageLabels, suspHome, suspAway } = await renderMatchSheetPages(matchObj, scope);
   const pdfBytes = buildBinaryPDFFromJpegDataUrls(pages);
 
   const home = getTeamById(matchObj.homeId);
@@ -3266,8 +3820,9 @@ async function openSingleMatchPDF(matchId, scope, autoDownload) {
     .replace(/[^a-zA-Z0-9_-]+/g, '_');
 
   _currentPdfState = {
-    filename: `Sumula_${safeName}.pdf`,
+    filename: `Sumula_Completa_${safeName}.pdf`,
     pageDataUrls: pages,
+    pageLabels,
     pdfBytes
   };
   if (autoDownload) {
@@ -3275,24 +3830,18 @@ async function openSingleMatchPDF(matchId, scope, autoDownload) {
   }
 
   const totalSusp = suspHome.length + suspAway.length;
-  document.getElementById('pdfModalTitle').textContent = `📄 Súmula PDF — ${home.name} x ${away.name}`;
+  document.getElementById('pdfModalTitle').textContent = `📄 Súmula Completa PDF — ${home.name} x ${away.name}`;
   document.getElementById('pdfModalSummary').innerHTML = totalSusp > 0
     ? `<div style="padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.5);font-size:12px;color:#fca5a5;">
-        <strong>🚫 ${totalSusp} atleta(s) suspenso(s) destacado(s) nesta súmula:</strong>
+        <strong>🚫 ${totalSusp} atleta(s) suspenso(s) destacado(s) na Frente (${pages.length} página${pages.length > 1 ? 's' : ''} A4 — 25 vagas/time):</strong>
         ${suspHome.length ? `<div>• <strong>${home.name}:</strong> ${suspHome.map(s => s.player.name + ' (' + s.reason + ')').join('; ')}</div>` : ''}
         ${suspAway.length ? `<div>• <strong>${away.name}:</strong> ${suspAway.map(s => s.player.name + ' (' + s.reason + ')').join('; ')}</div>` : ''}
       </div>`
     : `<div style="padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);font-size:12px;color:#6ee7b7;">
-        ✅ Nenhum atleta suspenso para esta partida. Súmula pronta para download e impressão (${pages.length} página${pages.length > 1 ? 's' : ''}).
+        ✅ Nenhum atleta suspenso para esta partida. Súmula completa Frente e Verso pronta (${pages.length} página${pages.length > 1 ? 's' : ''} A4 — 25 atletas por time).
       </div>`;
 
-  document.getElementById('pdfPreviewContainer').innerHTML = pages.map((url, idx) =>
-    `<div style="width:100%;text-align:center;">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Página ${idx + 1} de ${pages.length}</div>
-      <img src="${url}" style="width:100%;max-width:590px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.45);background:#fff;">
-    </div>`
-  ).join('');
-
+  renderPdfPreviewList(pages, pageLabels);
   document.getElementById('pdfModal').classList.add('open');
 }
 
@@ -3304,71 +3853,65 @@ async function generateRoundPDFs() {
   const list = val === 'all' ? sortedMatches : sortedMatches.filter(m => String(m.round) === val);
   if (!list.length) return alert('Nenhuma partida encontrada para gerar PDF.');
 
-  showToast(`Gerando ${list.length} súmula(s) em PDF...`);
+  showToast(`Gerando ${list.length} súmula(s) completa(s) em PDF...`);
   const allPages = [];
+  const allLabels = [];
   let totalSusp = 0;
   for (const m of list) {
     const res = await renderMatchSheetPages(m, 'group');
     allPages.push(...res.pages);
+    allLabels.push(...res.pageLabels);
     totalSusp += res.suspHome.length + res.suspAway.length;
   }
   const pdfBytes = buildBinaryPDFFromJpegDataUrls(allPages);
   const label = val === 'all' ? 'Todas_Rodadas' : 'Rodada_' + val;
 
   _currentPdfState = {
-    filename: `Sumulas_${label}.pdf`,
+    filename: `Sumulas_Completas_${label}.pdf`,
     pageDataUrls: allPages,
+    pageLabels: allLabels,
     pdfBytes
   };
 
-  document.getElementById('pdfModalTitle').textContent = `📄 Súmulas em PDF — ${val === 'all' ? 'Todas as Rodadas' : val + 'ª Rodada'}`;
+  document.getElementById('pdfModalTitle').textContent = `📄 Súmulas Completas — ${val === 'all' ? 'Todas as Rodadas' : val + 'ª Rodada'}`;
   document.getElementById('pdfModalSummary').innerHTML = `<div style="padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);font-size:12px;color:#6ee7b7;">
-    ✅ <strong>${list.length} partida(s)</strong> compilada(s) em <strong>${allPages.length} página(s) A4</strong>.
+    ✅ <strong>${list.length} partida(s)</strong> compilada(s) em <strong>${allPages.length} página(s) A4</strong> (Frente com 25 atletas/time + Verso completo).
     ${totalSusp > 0 ? `<div style="color:#fca5a5;margin-top:4px;">🚫 <strong>${totalSusp} ocorrência(s) de atleta(s) suspenso(s)</strong> destacada(s) em vermelho nos respectivos jogos.</div>` : ' Nenhum atleta suspenso nestes jogos.'}
   </div>`;
 
-  document.getElementById('pdfPreviewContainer').innerHTML = allPages.map((url, idx) =>
-    `<div style="width:100%;text-align:center;">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Página ${idx + 1} de ${allPages.length}</div>
-      <img src="${url}" style="width:100%;max-width:590px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.45);background:#fff;">
-    </div>`
-  ).join('');
-
+  renderPdfPreviewList(allPages, allLabels);
   document.getElementById('pdfModal').classList.add('open');
 }
 
 async function generateKnockoutPDFs() {
   if (!isAdmin) return alert('Acesso restrito ao Administrador.');
   if (!state.knockout || !state.knockout.length) return alert('Nenhum jogo de mata-mata cadastrado.');
-  showToast(`Gerando ${state.knockout.length} súmula(s) do Mata-Mata...`);
+  showToast(`Gerando ${state.knockout.length} súmula(s) completa(s) do Mata-Mata...`);
   const allPages = [];
+  const allLabels = [];
   let totalSusp = 0;
   for (const k of state.knockout) {
     const res = await renderMatchSheetPages(k, 'knockout');
     allPages.push(...res.pages);
+    allLabels.push(...res.pageLabels);
     totalSusp += res.suspHome.length + res.suspAway.length;
   }
   const pdfBytes = buildBinaryPDFFromJpegDataUrls(allPages);
 
   _currentPdfState = {
-    filename: 'Sumulas_Mata_Mata.pdf',
+    filename: 'Sumulas_Completas_Mata_Mata.pdf',
     pageDataUrls: allPages,
+    pageLabels: allLabels,
     pdfBytes
   };
 
-  document.getElementById('pdfModalTitle').textContent = '📄 Súmulas em PDF — Fase Eliminatória (Mata-Mata)';
+  document.getElementById('pdfModalTitle').textContent = '📄 Súmulas Completas — Fase Eliminatória (Mata-Mata)';
   document.getElementById('pdfModalSummary').innerHTML = `<div style="padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);font-size:12px;color:#6ee7b7;">
-    ✅ <strong>${state.knockout.length} jogo(s)</strong> de Mata-Mata compilado(s) em <strong>${allPages.length} página(s) A4</strong>.
+    ✅ <strong>${state.knockout.length} jogo(s)</strong> de Mata-Mata compilado(s) em <strong>${allPages.length} página(s) A4</strong> (Frente com 25 atletas/time + Verso completo).
     ${totalSusp > 0 ? `<div style="color:#fca5a5;margin-top:4px;">🚫 <strong>${totalSusp} atleta(s) suspenso(s)</strong> destacado(s) nos respectivos confrontos.</div>` : ' Nenhum atleta suspenso nestes jogos.'}
   </div>`;
 
-  document.getElementById('pdfPreviewContainer').innerHTML = allPages.map((url, idx) =>
-    `<div style="width:100%;text-align:center;">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Página ${idx + 1} de ${allPages.length}</div>
-      <img src="${url}" style="width:100%;max-width:590px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.45);background:#fff;">
-    </div>`
-  ).join('');
-
+  renderPdfPreviewList(allPages, allLabels);
   document.getElementById('pdfModal').classList.add('open');
 }
 
